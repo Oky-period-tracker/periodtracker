@@ -177,7 +177,7 @@ errors: ['','max 65 characters', 'max 20 characters','max 20 characters','max 20
               </label>
             </td>
             <% } %>
-            <td hidden><%= item.date_created %></td>
+            <td hidden class="date-created"><%= moment(item.date_created).toISOString() %></td>
           </tr>
           <tr>
             <td  colspan="12" class="collapse" id="survey<%= item.id %>">

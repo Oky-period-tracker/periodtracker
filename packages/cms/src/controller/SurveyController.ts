@@ -1,4 +1,4 @@
-import { getRepository, createQueryBuilder, getManager, Not } from 'typeorm'
+import { getRepository, createQueryBuilder, getManager } from 'typeorm'
 import { subMonths, differenceInYears } from 'date-fns'
 import { NextFunction, Request, Response } from 'express'
 import { Survey } from '../entity/Survey'
@@ -84,12 +84,25 @@ export class SurveyController {
       .getMany()
       .then((res) => withoutDisabledFeatures(reformatSurveyData(res)))
   }
+  // The questions of a survey are stored in the question table: survey.question
+  // is always saved empty, so it cannot be used to find the surveys to list.
+  // Surveys without any question have nothing to show and are left out.
   async mobileSurveysByLanguage(request: Request, response: Response, next: NextFunction) {
-    const surveys = await this.surveyRepository.find({
-      where: { lang: request.params.lang, live: true, question: Not('') },
-      order: { question: 'ASC' },
-    })
-    return withoutDisabledFeatures(surveys)
+    const surveys = await this.surveyRepository
+      .createQueryBuilder('survey')
+      .innerJoinAndMapMany(
+        'survey.questions',
+        Question,
+        'question',
+        'question.surveyId = survey.id',
+      )
+      .where('survey.lang = :lang AND survey.live = :live', {
+        lang: request.params.lang,
+        live: true,
+      })
+      .orderBy('survey.date_created', 'ASC')
+      .getMany()
+    return withoutDisabledFeatures(reformatSurveyData(surveys))
   }
   async one(request: Request, response: Response, next: NextFunction) {
     const survey = await this.surveyRepository.findOne({

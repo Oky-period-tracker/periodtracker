@@ -576,8 +576,9 @@ var questionRow = function (row) {
   return cell ? cell.parentElement : null
 }
 
+// The list loads oldest first, so the first click shows the newest first.
 var sortDate = function () {
-  var direction = sortDateStatus ? -1 : 1
+  var direction = sortDateStatus ? 1 : -1
   filterList
     .children('.surveyDataRow')
     .get()

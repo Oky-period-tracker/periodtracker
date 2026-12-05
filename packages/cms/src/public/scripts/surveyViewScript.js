@@ -568,15 +568,26 @@ var createdTime = function (row) {
   return isNaN(time) ? 0 : time
 }
 
+// Every survey is two rows: its data row and the collapsed row that lists its
+// questions. Only the data rows are compared, and each one is moved together
+// with its question row.
+var questionRow = function (row) {
+  var cell = document.getElementById('survey' + row.id.replace('surveyData__', ''))
+  return cell ? cell.parentElement : null
+}
+
 var sortDate = function () {
-  filteredItems = filteredItems ? filteredItems : items
   var direction = sortDateStatus ? -1 : 1
-  var sortList = Array.prototype.sort.bind(filteredItems)
-  sortList(function (a, b) {
-    return (createdTime(a) - createdTime(b)) * direction
-  })
+  filterList
+    .children('.surveyDataRow')
+    .get()
+    .sort(function (a, b) {
+      return (createdTime(a) - createdTime(b)) * direction
+    })
+    .forEach(function (row) {
+      filterList.append([row, questionRow(row)].filter(Boolean))
+    })
   sortDateStatus = !sortDateStatus
-  filterList.append(filteredItems)
 }
 
 var sortAlphabetically = function ({ column }) {

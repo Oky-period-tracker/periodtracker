@@ -560,39 +560,35 @@ var sortDateStatus = false
 var filteredItems = false
 var sortAlphabetStatus = false
 
-var sortDate = function ({ column }) {
-  filteredItems = filteredItems ? filteredItems : items
+// The date cell is looked up by class: its column index shifts whenever the
+// table gains columns (content filter, one per age restriction level).
+var createdTime = function (row) {
+  var cell = row.querySelector('td.date-created')
+  var time = cell ? new Date(cell.textContent.trim()).getTime() : NaN
+  return isNaN(time) ? 0 : time
+}
 
-  if (!sortDateStatus) {
-    var sortList = Array.prototype.sort.bind(filteredItems)
-    sortList(function (a, b) {
-      var aText = new Date(a.children[column].innerHTML)
-      var bText = new Date(b.children[column].innerHTML)
-      if (aText < bText) {
-        return -1
-      }
-      if (aText > bText) {
-        return 1
-      }
-      return 0
+// Every survey is two rows: its data row and the collapsed row that lists its
+// questions. Only the data rows are compared, and each one is moved together
+// with its question row.
+var questionRow = function (row) {
+  var cell = document.getElementById('survey' + row.id.replace('surveyData__', ''))
+  return cell ? cell.parentElement : null
+}
+
+// The list loads oldest first, so the first click shows the newest first.
+var sortDate = function () {
+  var direction = sortDateStatus ? 1 : -1
+  filterList
+    .children('.surveyDataRow')
+    .get()
+    .sort(function (a, b) {
+      return (createdTime(a) - createdTime(b)) * direction
     })
-    sortDateStatus = true
-  } else {
-    var sortList = Array.prototype.sort.bind(filteredItems)
-    sortList(function (a, b) {
-      var aText = new Date(a.children[column].innerHTML)
-      var bText = new Date(b.children[column].innerHTML)
-      if (aText > bText) {
-        return -1
-      }
-      if (aText < bText) {
-        return 1
-      }
-      return 0
+    .forEach(function (row) {
+      filterList.append([row, questionRow(row)].filter(Boolean))
     })
-    sortDateStatus = false
-  }
-  filterList.append(filteredItems)
+  sortDateStatus = !sortDateStatus
 }
 
 var sortAlphabetically = function ({ column }) {
@@ -630,7 +626,7 @@ var sortAlphabetically = function ({ column }) {
   filterList.append(filteredItems)
 }
 
-$('#dateSort').click(() => sortDate({ column: 11 }))
+$('#dateSort').click(() => sortDate())
 $('#surveyQuestion').click(() => sortAlphabetically({ column: 0 }))
 
 //==================== Countdown logic =============================

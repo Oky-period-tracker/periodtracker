@@ -4,9 +4,22 @@ import { CycleRange, DEFAULT_CALENDAR_CONFIG } from './calendarMarks'
 // Below this many trained cycles the generic range is shown, as on the server
 export const MIN_TRAINED_CYCLES = 3
 
+// Same clipping as the server (brief 4.6)
+const CYCLE_CLIP = { min: 14, max: 90 }
+
+// Annex A, the same table as the server's WEIGHT_BANDS: the band ends below `end` days, `weight`
+// is how much the interval counts towards her mean, `bump` the extra uncertainty in days.
+const ANNEX_A = [
+  { end: 14, weight: 0.05, bump: 1 }, // under 14: near-zero weight
+  { end: 21, weight: 0.3, bump: 0.5 }, // 14-20: low
+  { end: 46, weight: 1, bump: 0 }, // 21-45: full
+  { end: 61, weight: 0.5, bump: 0.5 }, // 46-60: medium
+  { end: 91, weight: 0.2, bump: 1 }, // 61-90: low
+  { end: Infinity, weight: 0.05, bump: 0.5 }, // over 90: near-zero
+]
+
 // The phone's own possible start range, used when there is no usable server answer.
 // Same levels as the server, so both engines draw comparable ranges.
-// Pending: Annex A weights are not agreed yet, so every interval counts fully for now.
 const LOCAL_RANGE = {
   baselineSd: 3, // generic spread: 28 ± 3
   baselineWeight: 3, // the baseline counts as about three cycles
@@ -14,25 +27,49 @@ const LOCAL_RANGE = {
   sdFloor: 1, // never imply certainty from a few identical intervals
 }
 
+export function intervalWeight(length: number) {
+  const { weight, bump } = ANNEX_A.find((band) => length < band.end)!
+  return { weight, bump }
+}
+
+// Annex A weights of her intervals, their total and her weighted average (null without intervals)
+function weighted(intervals: number[]) {
+  const bands = intervals.map(intervalWeight)
+  const total = bands.reduce((a, b) => a + b.weight, 0)
+  const mean = total > 0 ? intervals.reduce((a, l, i) => a + bands[i].weight * l, 0) / total : null
+  return { bands, total, mean }
+}
+
+export const weightedMean = (intervals: number[]) => weighted(intervals).mean
+
+const clip = (x: number) => Math.min(CYCLE_CLIP.max, Math.max(CYCLE_CLIP.min, x))
+
+// capDays: widest displayed half-range; wider shows the message instead of a range
 export function localRange(
   mean: number,
   intervals: number[],
+  capDays = DEFAULT_CALENDAR_CONFIG.capDays,
 ): { cycle: CycleRange; irregular?: undefined } | { cycle: null; irregular: true } {
   const n = intervals.length
+  const { bands, total, mean: ownMean } = weighted(intervals)
   // Her own spread needs at least two intervals; until then it is the baseline's
-  const ownWeight = n >= 2 ? n : 0
-  const ownMean = n ? intervals.reduce((a, b) => a + b, 0) / n : 0
-  const ownVariance = n >= 2 ? intervals.reduce((a, b) => a + (b - ownMean) ** 2, 0) / (n - 1) : 0
+  // Weighted sample variance (reliability weights)
+  const dof = total - bands.reduce((a, b) => a + b.weight ** 2, 0) / (total || 1)
+  const ownWeight = n >= 2 && dof > 0 ? total : 0
+  const ownVariance = ownWeight
+    ? intervals.reduce((a, l, i) => a + bands[i].weight * (l - ownMean!) ** 2, 0) / dof
+    : 0
+  const bump = bands.reduce((a, b) => a + b.bump ** 2, 0)
   const { baselineSd, baselineWeight, displayZ, sdFloor } = LOCAL_RANGE
-  // Wider than the calendar's cap: the message instead of a range
-  const displayCapDays = DEFAULT_CALENDAR_CONFIG.capDays
   const variance =
-    (ownWeight * ownVariance + baselineWeight * baselineSd ** 2) / (ownWeight + baselineWeight)
+    (ownWeight * ownVariance + baselineWeight * baselineSd ** 2) / (ownWeight + baselineWeight) + bump
   const halfWidth = displayZ * Math.max(Math.sqrt(variance), sdFloor)
 
-  if (halfWidth > displayCapDays && n >= MIN_TRAINED_CYCLES) {
+  if (halfWidth > capDays && n >= MIN_TRAINED_CYCLES) {
     return { cycle: null, irregular: true }
   }
-  const half = Math.min(halfWidth, displayCapDays)
-  return { cycle: { mean, lower: mean - half, upper: mean + half } }
+  const half = Math.min(halfWidth, capDays)
+  // The range is drawn around the clipped mean, so it never shrinks to a single day
+  const centre = clip(mean)
+  return { cycle: { mean: centre, lower: clip(centre - half), upper: clip(centre + half) } }
 }

@@ -1,8 +1,9 @@
 import moment, { Moment } from 'moment'
 import { PredictionState, PredictionSerializableState } from './PredictionState'
 import { VerifiedDates } from '../redux/reducers/answerReducer'
+import { MAX_UNMARKED_DAYS_IN_PERIOD } from './periodRules'
+import { weightedMean } from './localRange'
 
-const MAX_INTRA_PERIOD_GAP_DAYS = 2
 const DEFAULT_CYCLE_LENGTH = 28
 const MIN_CLUSTERS_FOR_REBUILD = 2
 
@@ -39,7 +40,7 @@ export function detectPeriodClusters(verifiedDates: VerifiedDates | undefined): 
 
   for (let i = 1; i < periodDates.length; i++) {
     const daysDiff = periodDates[i].diff(periodDates[i - 1], 'days')
-    if (daysDiff <= MAX_INTRA_PERIOD_GAP_DAYS) {
+    if (daysDiff - 1 <= MAX_UNMARKED_DAYS_IN_PERIOD) {
       clusterEnd = periodDates[i]
     } else {
       clusters.push({
@@ -106,9 +107,9 @@ export function buildPredictionFromVerifiedDates(
   history.reverse()
 
   const lastCluster = clusters[clusters.length - 1]
-  const avgCycleLength = cycleLengths.length
-    ? Math.round(cycleLengths.reduce((a, b) => a + b, 0) / cycleLengths.length)
-    : DEFAULT_CYCLE_LENGTH
+  // Same as the engine's six-cycle buffer: the last six, weighted by Annex A
+  const recentMean = weightedMean(cycleLengths.slice(-6))
+  const avgCycleLength = recentMean !== null ? Math.round(recentMean) : DEFAULT_CYCLE_LENGTH
   const avgPeriodLength = Math.round(
     periodLengths.reduce((a, b) => a + b, 0) / periodLengths.length,
   )
@@ -119,6 +120,7 @@ export function buildPredictionFromVerifiedDates(
     learnedFrom:
       existingState?.smartPrediction?.learnedFrom ??
       existingState?.smartPrediction?.serverRange?.basedOn?.[0],
+    onboardingCycleLength: existingState?.smartPrediction?.onboardingCycleLength,
     startDate: lastCluster.start.clone(),
     periodLength: lastCluster.length,
     cycleLength: avgCycleLength,

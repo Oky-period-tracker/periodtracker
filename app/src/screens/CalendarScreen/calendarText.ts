@@ -13,11 +13,7 @@ export function messageText(
     return { title: t(`calendar_msg_${status.kind}_title`), body: t(`calendar_msg_${status.kind}_body`) }
   }
   return {
-    title: fill(t('calendar_msg_shown_title'), {
-      likely: formatDate(status.likelyStart),
-      start: formatDate(status.rangeStart),
-      end: formatDate(status.rangeEnd),
-    }),
+    title: fill(t('calendar_msg_shown_title'), { likely: formatDate(status.likelyStart) }),
     body: fill(t('calendar_msg_shown_body'), {
       ovulationStart: formatDate(status.ovulationStart),
       ovulationEnd: formatDate(status.ovulationEnd),

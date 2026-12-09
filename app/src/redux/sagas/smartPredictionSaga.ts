@@ -14,6 +14,7 @@ import * as actions from '../actions'
 import * as selectors from '../selectors'
 import { PredictionState } from '../../prediction'
 import { requestLengths } from '../../prediction/predictionRequest'
+import { weightedMean } from '../../prediction/localRange'
 import { cachedAnswerUsable, cycleEntries, cyclesKey } from '../../prediction/serverCache'
 
 // Offline the phone predicts from the average of her last cycles (brief: last 6)
@@ -29,10 +30,10 @@ function localCycleLength(predictionFullState: PredictionState) {
   const lengths = (predictionFullState.history || [])
     .slice(0, LOCAL_WINDOW)
     .map((h) => h.cycleLength)
-    .filter((l) => l > 15)
-  return lengths.length > 0
-    ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length)
-    : predictionFullState.smartPrediction.smaCycleLength
+    .filter((l) => l > 0)
+  // Unusual intervals count less (Annex A) rather than being dropped
+  const mean = weightedMean(lengths)
+  return mean !== null ? Math.round(mean) : predictionFullState.smartPrediction.smaCycleLength
 }
 
 function* onFetchUpdatedPredictedCycles(
@@ -79,6 +80,7 @@ function* onFetchUpdatedPredictedCycles(
         period_lengths,
         cycle_lengths,
         new_observation,
+        onboarding_cycle_length: predictionFullState.smartPrediction?.onboardingCycleLength,
       })
       // A NaN length would be persisted as null and freeze the engine on next launch
       if (!Number.isFinite(Math.round(predictionResponse.predictedCycleLength))) {
@@ -154,6 +156,7 @@ function* onFetchUpdatedPredictedCycles(
       serverRange,
       // After a successful answer the server has her latest cycle (sent now or before)
       learnedFrom: predictionResponse ? mostRecentEntry : previouslyLearned,
+      onboardingCycleLength: predictionFullState.smartPrediction?.onboardingCycleLength,
     })
     // fromData starts with empty six-cycle buffers and no late-start flag; keep the engine's
     stateToSet.currentCycle.autoStarted = predictionFullState.currentCycle.autoStarted

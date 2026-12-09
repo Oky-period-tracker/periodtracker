@@ -132,6 +132,13 @@ describe('getCalendarInputs with a v2 server answer (brief §6.2, §6.6)', () =>
     })
   })
 
+  it('her range is wider than the server draws: the message, even just over ± 3 (4.4)', () => {
+    const r = getCalendarInputs(
+      withServer({ mean: 30, lower: 27, upper: 33, useBaseline: false, samplesTrained: 6, capReached: true }),
+    )
+    expect(r).toMatchObject({ cycle: null, irregular: true })
+  })
+
   it('fewer than 3 trained cycles: the generic range is shown', () => {
     const r = getCalendarInputs(
       withServer({ mean: 28, lower: 25, upper: 31, useBaseline: true, samplesTrained: 2 }, 28),

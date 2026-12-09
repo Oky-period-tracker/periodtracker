@@ -113,8 +113,14 @@ export type ServerRange = {
   upper: number
   useBaseline: boolean
   samplesTrained: number
+  // Her range is wider than the ± 3 days the server draws: the calendar shows the message (brief 4.4)
+  capReached?: boolean
   basedOn?: string[] // her cycles when the server answered; see serverCache
 }
+
+// The v1 lists without the padding and without the last entry, which is not a completed cycle
+const completed = (lengths: number[] | undefined, paired: number[] | undefined) =>
+  lengths?.slice(0, -1).filter((l, i) => l > 0 && (paired?.[i] ?? 0) > 0)
 
 export function createHttpClient(
   endpoint: string,
@@ -407,12 +413,14 @@ export function createHttpClient(
       period_lengths,
       age,
       new_observation,
+      onboarding_cycle_length,
     }: {
       user_id: string
       cycle_lengths: number[]
       period_lengths: number[]
       age: number
       new_observation?: { cycle_start_date: string; observed_cycle_length: number }
+      onboarding_cycle_length?: number
     }): Promise<PredictionResult> => {
       // v1 (legacy) and v2 (Bayesian) engines use different endpoints/architectures
       // and therefore different request bodies and response shapes. We branch here
@@ -422,12 +430,15 @@ export function createHttpClient(
           predictionEndpoint,
           {
             user_id,
-            // Callers pad to ten entries with leading zeros for v1; v2 takes her real cycles only.
-            // Filter both lists by the same index so each cycle keeps its own period length.
-            cycle_history: cycle_lengths?.filter((l, i) => l > 0 && period_lengths?.[i] > 0),
-            period_history: period_lengths?.filter((l, i) => l > 0 && cycle_lengths?.[i] > 0),
+            // v2 takes her completed cycles only. Callers send the v1 lists: padded with leading
+            // zeros, and ending with her current cycle (requestLengths) or, at sign-up, her
+            // onboarding answer; neither is a cycle she completed. Filter both lists by the same
+            // index so each cycle keeps its own period length.
+            cycle_history: completed(cycle_lengths, period_lengths),
+            period_history: completed(period_lengths, cycle_lengths),
             age,
             new_observation,
+            onboarding_cycle_length,
           },
           {
             headers: { 'Content-Type': 'application/json' },
@@ -450,6 +461,7 @@ export function createHttpClient(
                   upper: prediction.display_upper_bound,
                   useBaseline: !!prediction.should_use_baseline,
                   samplesTrained: prediction.n_samples_trained ?? 0,
+                  ...(prediction.own_prediction?.display_cap_reached ? { capReached: true } : {}),
                 }
               : undefined,
         }

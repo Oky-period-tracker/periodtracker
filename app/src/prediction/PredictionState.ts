@@ -26,6 +26,7 @@ interface SmartPrediction {
   smaCycleLength: number
   serverRange?: ServerRange // last v2 answer; see calendarPrediction
   learnedFrom?: string // her latest cycle the server has already been sent (cycleEntries format)
+  onboardingCycleLength?: number // her onboarding answer in days, sent so the server can start from it
 }
 
 type History = Array<{
@@ -58,6 +59,7 @@ export class PredictionState {
     actualCurrentStartDate = null,
     serverRange,
     learnedFrom,
+    onboardingCycleLength,
   }: {
     startDate?: Moment
     isActive?: boolean
@@ -70,6 +72,7 @@ export class PredictionState {
     actualCurrentStartDate?: any
     serverRange?: ServerRange
     learnedFrom?: string
+    onboardingCycleLength?: number
   }) {
     const state = new PredictionState()
     state.currentCycle = {
@@ -84,6 +87,7 @@ export class PredictionState {
       smaCycleLength,
       ...(serverRange && { serverRange }),
       ...(learnedFrom && { learnedFrom }),
+      ...(onboardingCycleLength && { onboardingCycleLength }),
     }
 
     state.isActive = isActive
@@ -102,7 +106,8 @@ export class PredictionState {
     actualCurrentStartDate,
   }: PredictionSerializableState) {
     const { startDate, periodLength, cycleLength } = currentCycle
-    const { smaPeriodLength, smaCycleLength, serverRange, learnedFrom } = smartPrediction
+    const { smaPeriodLength, smaCycleLength, serverRange, learnedFrom, onboardingCycleLength } =
+      smartPrediction
     // Older builds could persist NaN (saved as null); fall back to fromData defaults
     const finiteOrDefault = (value: number) => (Number.isFinite(value) ? value : undefined)
     const state = PredictionState.fromData({
@@ -122,6 +127,7 @@ export class PredictionState {
       actualCurrentStartDate,
       serverRange,
       learnedFrom,
+      onboardingCycleLength,
     })
 
     state.currentCycle.autoStarted = currentCycle.autoStarted

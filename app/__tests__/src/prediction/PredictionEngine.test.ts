@@ -335,3 +335,85 @@ describe('PredictionEngine - asking for a new prediction after an edit', () => {
     expect(getPredictedCycles).not.toHaveBeenCalled()
   })
 })
+
+describe('PredictionEngine - marking a day shortly after her period', () => {
+  afterEach(() => jest.useRealTimers())
+
+  // Her current period is 1 Oct only; her previous cycle started on 1 Sep (period 1 Sep only)
+  function engine() {
+    jest.useFakeTimers().setSystemTime(new Date('2026-10-10T12:00:00'))
+    return PredictionEngine.fromState(
+      PredictionState.fromData({
+        startDate: moment('2026-10-01'),
+        periodLength: 1,
+        cycleLength: 30,
+        smaCycleLength: 30,
+        history: [
+          {
+            cycleStartDate: moment('2026-09-01'),
+            cycleEndDate: moment('2026-09-30'),
+            periodLength: 1,
+            cycleLength: 30,
+          },
+        ],
+      }),
+    )
+  }
+  const mark = (e: PredictionEngine, type: string, day: string) =>
+    e.userInputDispatch({ type, inputDay: moment(day) })
+
+  it('counts 1 and 5 Oct as one period', () => {
+    const e = engine()
+    mark(e, 'adjust-mens-end', '2026-10-05')
+    const s = e.getPredictorState()
+    expect(s.currentCycle.startDate.format('YYYY-MM-DD')).toBe('2026-10-01')
+    expect(s.currentCycle.periodLength).toBe(5)
+    expect(s.history).toHaveLength(1)
+  })
+
+  it('starts a new cycle on 6 Oct', () => {
+    const e = engine()
+    mark(e, 'adjust-mens-end', '2026-10-06')
+    const s = e.getPredictorState()
+    expect(s.currentCycle.startDate.format('YYYY-MM-DD')).toBe('2026-10-06')
+    expect(s.history).toHaveLength(2)
+  })
+
+  it('counts 1 and 5 Sep as one period in her previous cycle', () => {
+    const e = engine()
+    mark(e, 'add-new-cycle-history', '2026-09-05')
+    const s = e.getPredictorState()
+    expect(s.history).toHaveLength(1)
+    expect(s.history[0].periodLength).toBe(5)
+    expect(s.currentCycle.startDate.format('YYYY-MM-DD')).toBe('2026-10-01')
+  })
+
+  it('starts a new cycle on 6 Sep in her previous cycle', () => {
+    const e = engine()
+    mark(e, 'add-new-cycle-history', '2026-09-06')
+    const s = e.getPredictorState()
+    expect(s.history).toHaveLength(2)
+    expect(s.history[0].cycleStartDate.format('YYYY-MM-DD')).toBe('2026-09-06')
+  })
+})
+
+describe('PredictionEngine - six-cycle buffer (Annex A)', () => {
+  afterEach(() => jest.useRealTimers())
+
+  it('keeps a short cycle as it was instead of replacing it with 28, and weights her average', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-10-20T12:00:00'))
+    const state = PredictionState.fromData({
+      startDate: moment('2026-10-01'),
+      periodLength: 5,
+      cycleLength: 14,
+      smaCycleLength: 30,
+      history: [],
+    })
+    ;[30, 32].forEach((v) => state.smartPrediction.circularCycleLength.push(v))
+    // The engine starts her next cycle by itself on the predicted day, 15 Oct
+    const s = PredictionEngine.fromState(PredictionState.fromJSON(state.toJSON())).getPredictorState()
+    expect(s.smartPrediction.circularCycleLength.toarray()).toEqual([30, 32, 14])
+    // (30 + 32 + 0.3 * 14) / 2.3 = 28.8
+    expect(s.smartPrediction.smaCycleLength).toBe(29)
+  })
+})

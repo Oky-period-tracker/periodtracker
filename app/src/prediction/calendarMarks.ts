@@ -1,6 +1,7 @@
 // app/src/prediction/calendarMarks.ts
 // Pure calendar rules for the new grammar (direction paper v3.2 areas 4–5, brief §4.4, §4.5, §6.4).
 // Dates are 'YYYY-MM-DD'; internally whole days since epoch (UTC), so DST never shifts a day.
+import { MAX_UNMARKED_DAYS_IN_PERIOD } from './periodRules'
 
 export type DayKind = 'confirmed' | 'likelyStart' | 'possiblePeriod' | 'ovulation'
 
@@ -17,7 +18,7 @@ export const DEFAULT_CALENDAR_CONFIG: CalendarConfig = {
   capDays: 3,
   lutealDays: 14,
   ovulationExtraDay: true,
-  maxGapDays: 1,
+  maxGapDays: MAX_UNMARKED_DAYS_IN_PERIOD,
   defaultPeriodLength: 5,
   horizonDays: 365,
 }

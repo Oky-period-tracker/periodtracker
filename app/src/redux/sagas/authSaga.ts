@@ -263,6 +263,7 @@ function* onJourneyCompletion(action: ExtractActionFromActionType<'JOURNEY_COMPL
         age: moment().diff(moment(currentUser.dateOfBirth), 'years'),
         period_lengths: [0, 0, 0, 0, 0, 0, 0, 0, 0, periodLength],
         cycle_lengths: [0, 0, 0, 0, 0, 0, 0, 0, 0, cycleLength],
+        onboarding_cycle_length: cycleLength,
       })
     } catch (error) {
       // console.log(error);
@@ -290,6 +291,7 @@ function* onJourneyCompletion(action: ExtractActionFromActionType<'JOURNEY_COMPL
     history: [],
     // Based on an empty history: still usable for her first cycle
     serverRange: periodResult?.serverRange && { ...periodResult.serverRange, basedOn: [] },
+    onboardingCycleLength: cycleLength,
   })
 
   yield put(actions.setPredictionEngineState(stateToSet))

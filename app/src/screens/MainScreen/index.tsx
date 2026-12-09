@@ -36,8 +36,9 @@ import { usePredictionEngineState } from '../../contexts/PredictionProvider'
 import { usePeriodDateUpdate } from '../../hooks/usePeriodDateUpdate'
 import { useAvatarCustomization } from '../../hooks/useAvatarCustomization'
 import { PeriodReminderModal } from './components/PeriodReminderModal'
-import { isReminderDay } from '../../services/notificationScheduler'
+import { isReminderDay, likelyStartDays } from '../../services/notificationScheduler'
 import { usePeriodReminderSync } from '../../hooks/usePeriodReminderSync'
+import { useCalendarPrediction } from '../../hooks/useCalendarMarks'
 import { subscribeToNotificationTaps } from '../../services/periodReminderLocalNotification'
 
 const MainScreen: ScreenComponent<'Home'> = (props) => {
@@ -78,7 +79,10 @@ const MainScreenInner: ScreenComponent<'Home'> = ({ navigation, route }) => {
   const predictionFullState = usePredictionEngineState()
   const isAvatarCustomizationEnabled = useAvatarCustomization()
   const isFocused = useIsFocused()
-  const syncPeriodReminders = usePeriodReminderSync()
+  const { marks: calendarMarks } = useCalendarPrediction()
+  const syncPeriodReminders = usePeriodReminderSync(calendarMarks)
+  // Reminders are rescheduled only when a most likely start day moves, not on every tap
+  const likelyStartsKey = likelyStartDays(calendarMarks).join()
   const [friendUnlockModalVisible, setFriendUnlockModalVisible] = React.useState(false)
   const [reminderModalVisible, setReminderModalVisible] = React.useState(false)
   const friendUnlockModalShownRef = React.useRef(false)
@@ -119,8 +123,8 @@ const MainScreenInner: ScreenComponent<'Home'> = ({ navigation, route }) => {
 
   // Show the in-app period reminder on the reminder day
   const shouldShowReminderModal = React.useMemo(
-    () => !!reminderFrequency && isReminderDay(predictionFullState, reminderFrequency),
-    [reminderFrequency, predictionFullState],
+    () => !!reminderFrequency && isReminderDay(calendarMarks, reminderFrequency),
+    [reminderFrequency, calendarMarks],
   )
 
   // Opening the app from the background or tapping a notification doesn't change navigation
@@ -164,7 +168,7 @@ const MainScreenInner: ScreenComponent<'Home'> = ({ navigation, route }) => {
     isFocused,
     reminderCheckAt,
     reminderFrequency,
-    predictionFullState,
+    likelyStartsKey,
     locale,
     currentUser?.name,
   ])

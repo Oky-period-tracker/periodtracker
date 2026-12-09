@@ -28,8 +28,9 @@ export function getCalendarInputs(
   const server = state.smartPrediction?.serverRange
   const usable = server && (!server.basedOn || cachedAnswerUsable(server, state.history))
   if (mean && usable && Math.round(server.mean) === Math.round(mean)) {
-    // §6.6: trained but too irregular for a personal prediction -> the message, not 28 ± 3
-    if (server.useBaseline && server.samplesTrained >= MIN_TRAINED_CYCLES) {
+    // §6.6: trained but too irregular for a personal prediction -> the message, not 28 ± 3;
+    // 4.4: her range is wider than the server draws -> the message, not a range cut to ± 3
+    if (server.capReached || (server.useBaseline && server.samplesTrained >= MIN_TRAINED_CYCLES)) {
       return { cycle: null, averagePeriodLength, fallbackAnchor, irregular: true }
     }
     return {

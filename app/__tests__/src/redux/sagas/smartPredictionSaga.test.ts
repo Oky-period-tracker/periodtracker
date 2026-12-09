@@ -67,6 +67,18 @@ describe('smartPredictionSaga', () => {
     expect(saved.smartPrediction.serverRange).toBeUndefined()
   })
 
+  it('offline, a very short cycle counts a little (Annex A) instead of being dropped', async () => {
+    mockGetPeriodCycles.mockRejectedValue(new Error('Network Error'))
+    const state = PredictionState.fromData({
+      startDate: moment('2026-10-18'),
+      history: [cycle('2026-10-04', 14), cycle('2026-09-02', 32), cycle('2026-08-03', 30)],
+    })
+    const { saved } = await runRequest(undefined, state)
+    // (0.3 * 14 + 32 + 30) / 2.3 = 28.8; dropping it (the old rule) would give 31
+    expect(saved.smartPrediction.smaCycleLength).toBe(29)
+    expect(saved.currentCycle.cycleLength).toBe(29)
+  })
+
   it('offline, keeps a saved answer that is still based on her cycles', async () => {
     mockGetPeriodCycles.mockRejectedValue(new Error('Network Error'))
     const history = fullState().history
@@ -154,5 +166,14 @@ describe('smartPredictionSaga', () => {
     const { types, saved } = await runRequest()
     expect(types).toContain('SMART_PREDICTION_FAILURE')
     expect(saved.smartPrediction.smaCycleLength).toBe(31)
+  })
+
+  it('sends her onboarding answer and keeps it in what it saves', async () => {
+    mockGetPeriodCycles.mockResolvedValue({ predictedCycleLength: 30 })
+    const state = fullState()
+    state.smartPrediction.onboardingCycleLength = 35
+    const { saved } = await runRequest(undefined, state)
+    expect(mockGetPeriodCycles.mock.calls.at(-1)[0].onboarding_cycle_length).toBe(35)
+    expect(saved.smartPrediction.onboardingCycleLength).toBe(35)
   })
 })

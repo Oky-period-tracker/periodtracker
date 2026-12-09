@@ -1,6 +1,7 @@
 // app/src/prediction/calendarMarks.ts
 // Pure calendar rules for the new grammar (direction paper v3.2 areas 4–5, brief §4.4, §4.5, §6.4).
 // Dates are 'YYYY-MM-DD'; internally whole days since epoch (UTC), so DST never shifts a day.
+import { MAX_UNMARKED_DAYS_IN_PERIOD } from './periodRules'
 
 export type DayKind = 'confirmed' | 'likelyStart' | 'possiblePeriod' | 'ovulation'
 
@@ -17,7 +18,7 @@ export const DEFAULT_CALENDAR_CONFIG: CalendarConfig = {
   capDays: 3,
   lutealDays: 14,
   ovulationExtraDay: true,
-  maxGapDays: 1,
+  maxGapDays: MAX_UNMARKED_DAYS_IN_PERIOD,
   defaultPeriodLength: 5,
   horizonDays: 365,
 }
@@ -34,6 +35,7 @@ export interface CalendarMarksInput {
   averagePeriodLength: number | null
   cycle: CycleRange | null
   fallbackAnchor: string | null
+  irregular?: boolean // brief §6.6: show the message instead of a range
   today: string
   config?: CalendarConfig
 }
@@ -100,6 +102,7 @@ export function buildCalendarMarks(input: CalendarMarksInput): CalendarMarks {
     : input.fallbackAnchor
       ? toDayIndex(input.fallbackAnchor)
       : null
+  if (input.irregular) return { days, status: { kind: 'paused' } }
   if (anchor === null || !input.cycle) return { days, status: { kind: 'none' } }
 
   // Round once, so a fractional mean never widens the window to 8 days.

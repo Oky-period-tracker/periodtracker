@@ -1,7 +1,7 @@
 import { useSelector } from '../redux/useSelector'
 import { currentUserSelector } from '../redux/selectors'
 import { getActiveBundle } from '../redux/storeManager'
-import { usePredictionEngineState } from '../contexts/PredictionProvider'
+import { CalendarMarks } from '../prediction/calendarMarks'
 import { ANON_USER_ID } from '../services/storage/storageKeys'
 import {
   REMINDER_CYCLES_AHEAD,
@@ -37,9 +37,9 @@ const usePeriodReminderContent = () => {
 // Bring the active account's reminders up to date: reschedule them from its latest prediction,
 // in its current language and with its name, and clear any it already has in the tray. Resolves
 // to true when a reminder was waiting for the account: in the tray, or tapped to get here.
-export const usePeriodReminderSync = () => {
+// marks: the calendar's marks (useCalendarPrediction), passed in so the caller builds them once
+export const usePeriodReminderSync = (marks: CalendarMarks | null) => {
   const getContent = usePeriodReminderContent()
-  const prediction = usePredictionEngineState()
 
   return async (frequency: ReminderFrequency | null) => {
     const userId = getReminderUserId()
@@ -48,7 +48,7 @@ export const usePeriodReminderSync = () => {
     }
 
     const reminderDates = frequency
-      ? getUpcomingReminderDates(prediction, frequency, REMINDER_CYCLES_AHEAD)
+      ? getUpcomingReminderDates(marks, frequency, REMINDER_CYCLES_AHEAD)
       : []
 
     await syncPeriodReminders(userId, reminderDates, getContent())

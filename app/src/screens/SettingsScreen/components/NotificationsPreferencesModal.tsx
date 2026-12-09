@@ -17,6 +17,7 @@ import { useSelector } from '../../../redux/useSelector'
 import { setNotificationReminder } from '../../../redux/actions'
 import { notificationReminderFrequencySelector } from '../../../redux/selectors'
 import { usePeriodReminderSync } from '../../../hooks/usePeriodReminderSync'
+import { useCalendarPrediction } from '../../../hooks/useCalendarMarks'
 import { ReminderFrequency } from '../../../services/notificationScheduler'
 import { requestAppNotificationPermission } from '../../../services/periodReminderLocalNotification'
 
@@ -33,7 +34,8 @@ export const NotificationsPreferencesModal = ({
   const translate = useTranslate()
   const { palette, backgroundColor, color } = useColor()
   const savedReminderFrequency = useSelector(notificationReminderFrequencySelector)
-  const syncPeriodReminders = usePeriodReminderSync()
+  const { marks } = useCalendarPrediction()
+  const syncPeriodReminders = usePeriodReminderSync(marks)
 
   const [selectedReminder, setSelectedReminder] = React.useState<ReminderFrequency | null>(
     savedReminderFrequency,

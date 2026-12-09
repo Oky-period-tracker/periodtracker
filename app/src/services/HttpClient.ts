@@ -103,7 +103,24 @@ export const httpClient = createHttpClient(API_BASE_URL, API_BASE_CMS_URL, {
 export type PredictionResult = {
   predictedCycleLength: number | undefined
   predictedPeriodLength: number | undefined
+  // v2 only, when the server returns the displayed range (brief §6.2, §6.6)
+  serverRange?: ServerRange
 }
+
+export type ServerRange = {
+  mean: number
+  lower: number
+  upper: number
+  useBaseline: boolean
+  samplesTrained: number
+  // Her range is wider than the ± 3 days the server draws: the calendar shows the message (brief 4.4)
+  capReached?: boolean
+  basedOn?: string[] // her cycles when the server answered; see serverCache
+}
+
+// The v1 lists without the padding and without the last entry, which is not a completed cycle
+const completed = (lengths: number[] | undefined, paired: number[] | undefined) =>
+  lengths?.slice(0, -1).filter((l, i) => l > 0 && (paired?.[i] ?? 0) > 0)
 
 export function createHttpClient(
   endpoint: string,
@@ -396,12 +413,14 @@ export function createHttpClient(
       period_lengths,
       age,
       new_observation,
+      onboarding_cycle_length,
     }: {
       user_id: string
       cycle_lengths: number[]
       period_lengths: number[]
       age: number
       new_observation?: { cycle_start_date: string; observed_cycle_length: number }
+      onboarding_cycle_length?: number
     }): Promise<PredictionResult> => {
       // v1 (legacy) and v2 (Bayesian) engines use different endpoints/architectures
       // and therefore different request bodies and response shapes. We branch here
@@ -411,10 +430,15 @@ export function createHttpClient(
           predictionEndpoint,
           {
             user_id,
-            cycle_history: cycle_lengths,
-            period_history: period_lengths,
+            // v2 takes her completed cycles only. Callers send the v1 lists: padded with leading
+            // zeros, and ending with her current cycle (requestLengths) or, at sign-up, her
+            // onboarding answer; neither is a cycle she completed. Filter both lists by the same
+            // index so each cycle keeps its own period length.
+            cycle_history: completed(cycle_lengths, period_lengths),
+            period_history: completed(period_lengths, cycle_lengths),
             age,
             new_observation,
+            onboarding_cycle_length,
           },
           {
             headers: { 'Content-Type': 'application/json' },
@@ -423,9 +447,23 @@ export function createHttpClient(
 
         // v2 responds with { prediction: { predicted_cycle_length } } and does
         // not return a period length.
+        // axios leaves some valid bodies unparsed on device (seen with emoji escapes)
+        const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data
+        const prediction = data?.prediction
         return {
-          predictedCycleLength: response.data?.prediction?.predicted_cycle_length,
+          predictedCycleLength: prediction?.predicted_cycle_length,
           predictedPeriodLength: undefined,
+          serverRange:
+            prediction?.display_lower_bound != null && prediction?.display_upper_bound != null
+              ? {
+                  mean: prediction.predicted_cycle_length,
+                  lower: prediction.display_lower_bound,
+                  upper: prediction.display_upper_bound,
+                  useBaseline: !!prediction.should_use_baseline,
+                  samplesTrained: prediction.n_samples_trained ?? 0,
+                  ...(prediction.own_prediction?.display_cap_reached ? { capReached: true } : {}),
+                }
+              : undefined,
         }
       }
 

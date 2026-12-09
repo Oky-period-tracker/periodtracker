@@ -21,16 +21,14 @@ const LABEL_KEY: Record<DayKind, string> = {
   ovulation: 'calendar_legend_ovulation',
 }
 
-export function useCalendarMarks() {
+// What the calendar shows, without labels: also what period reminders are scheduled from
+export function useCalendarPrediction() {
   // @ts-expect-error allCardAnswersSelector is typed against the old ReduxState shape
   const answers = useSelector((state) => allCardAnswersSelector(state))
   const state = usePredictionEngineState()
   // @ts-expect-error ReduxState typing does not expose prediction here
   const hasSavedPrediction = useSelector((s) => !!s.prediction?.currentCycle)
   const predictionsEnabled = !!useSelector(isFuturePredictionActiveSelector)
-  const locale = useSelector(currentLocaleSelector)
-  const t = useTranslate()
-  const { formatDayFullMonth } = useFormatDate()
   const today = moment().format('YYYY-MM-DD')
 
   const marks = React.useMemo(
@@ -42,6 +40,15 @@ export function useCalendarMarks() {
       }),
     [answers, state, hasSavedPrediction, predictionsEnabled, today],
   )
+
+  return { marks, predictionsEnabled, today }
+}
+
+export function useCalendarMarks() {
+  const { marks, predictionsEnabled, today } = useCalendarPrediction()
+  const locale = useSelector(currentLocaleSelector)
+  const t = useTranslate()
+  const { formatDayFullMonth } = useFormatDate()
 
   const markedDates = React.useMemo(() => {
     const result: Record<string, CalendarDayMarking> = {}

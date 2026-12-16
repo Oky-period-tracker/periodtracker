@@ -1,5 +1,5 @@
 import { IsNotEmpty, MinLength, IsIn, IsDateString } from 'class-validator'
-import { UserMetadata } from 'domain/oky/OkyUser'
+import { UserMetadata, Gender, genders } from 'domain/oky/OkyUser'
 
 export class EditInfoRequest {
   @IsNotEmpty()
@@ -12,8 +12,8 @@ export class EditInfoRequest {
   public readonly dateOfBirth: string
 
   @IsNotEmpty()
-  @IsIn(['Male', 'Female', 'Other'])
-  public readonly gender: 'Male' | 'Female' | 'Other'
+  @IsIn(genders)
+  public readonly gender: Gender
 
   @IsNotEmpty()
   public readonly location: string

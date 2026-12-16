@@ -1,10 +1,10 @@
-import { UserMetadata, AvatarConfig } from 'domain/oky/OkyUser'
+import { UserMetadata, AvatarConfig, Gender } from 'domain/oky/OkyUser'
 
 export interface SignupCommand {
   preferredId?: string
   name: string
   dateOfBirth: Date
-  gender: 'Male' | 'Female' | 'Other'
+  gender: Gender
   location: string
   country: string
   province: string

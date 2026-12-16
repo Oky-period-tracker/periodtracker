@@ -5,11 +5,14 @@ import { MemorableQuestion } from './MemorableQuestion'
 import { OkyUserRepository } from './OkyUserRepository'
 import { BadRequestError } from 'routing-controllers'
 
+export const genders = ['Male', 'Female', 'Other', 'Prefer not to say'] as const
+export type Gender = typeof genders[number]
+
 interface OkyUserProps {
   id: string
   name: HashedName
   dateOfBirth: Date
-  gender: 'Female' | 'Male' | 'Other'
+  gender: Gender
   location: string
   country: string
   province: string
@@ -157,7 +160,7 @@ export class OkyUser {
     id: string
     name: string
     dateOfBirth: Date
-    gender: 'Male' | 'Female' | 'Other'
+    gender: Gender
     location: string
     country: string
     province: string
@@ -217,7 +220,7 @@ export class OkyUser {
   }: {
     name: string
     dateOfBirth: Date
-    gender: 'Male' | 'Female' | 'Other'
+    gender: Gender
     location: string
     secretQuestion: string
     metadata: UserMetadata

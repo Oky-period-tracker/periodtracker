@@ -1,0 +1,103 @@
+import { simplify } from '../text'
+import type { Article, Category } from './types'
+
+// Reads the answer of the CMS, where a topic is called a subcategory
+export function parseArticles(response: unknown): Article[] {
+  const articles = Array.isArray(response) ? response.flatMap(parseArticle) : []
+  if (articles.length === 0) {
+    throw new Error('The CMS did not send any articles')
+  }
+  return articles
+}
+
+// An empty list when the article cannot be used
+function parseArticle(item: Record<string, unknown> | null): Article[] {
+  const { id, article_heading, article_text, cat_id, category_title, subcat_id } = item ?? {}
+  const { subcategory_title, primary_emoji, ageRestrictionLevel } = item ?? {}
+  if (
+    !isText(id) ||
+    !isText(article_text) ||
+    !isText(cat_id) ||
+    !isText(category_title) ||
+    !isText(subcat_id) ||
+    !isText(subcategory_title)
+  ) {
+    return []
+  }
+  return [
+    {
+      id,
+      title: tidy(isText(article_heading) ? article_heading : subcategory_title),
+      text: tidy(article_text),
+      minimumAge: Number(ageRestrictionLevel) || 0,
+      category: {
+        id: cat_id,
+        title: tidy(category_title),
+        emoji: isText(primary_emoji) ? primary_emoji : '',
+      },
+      topic: { id: subcat_id, title: tidy(subcategory_title) },
+    },
+  ]
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
+
+// Some French articles have an accent as apostrophe, and spaces where a line must not break
+const tidy = (text: string) =>
+  text
+    .trim()
+    .replace(/´/g, '’')
+    .replace(/ ([?!:;»])/g, '\u00a0$1')
+    .replace(/« /g, '«\u00a0')
+
+// When the age is not known, only the articles for everybody
+export const articlesForAge = (articles: Article[], age: number = 0) =>
+  articles.filter(({ minimumAge }) => minimumAge <= age)
+
+// Keeps the order of the CMS
+export function toCategories(articles: Article[]): Category[] {
+  const categories = new Map<string, Category>()
+  for (const article of articles) {
+    const category = categories.get(article.category.id) ?? { ...article.category, topics: [] }
+    categories.set(category.id, category)
+
+    let topic = category.topics.find(({ id }) => id === article.topic.id)
+    if (!topic) {
+      topic = { ...article.topic, articles: [] }
+      category.topics.push(topic)
+    }
+    topic.articles.push(article)
+  }
+  return [...categories.values()]
+}
+
+// The articles with every word of the search. Those with all of them in the title come first.
+export function searchArticles(articles: Article[], query: string): Article[] {
+  const words = simplify(query).split(/\s+/)
+  const hasWords = (text: string) => {
+    const simple = simplify(text)
+    return words.every((word) => simple.includes(word))
+  }
+  const inTitle = articles.filter(({ title }) => hasWords(title))
+  const elsewhere = articles.filter(
+    (article) =>
+      !inTitle.includes(article) &&
+      hasWords(
+        [article.title, article.text, article.category.title, article.topic.title].join(' '),
+      ),
+  )
+  return [...inTitle, ...elsewhere]
+}
+
+export type TextPart = { type: 'text' | 'link' | 'image'; value: string }
+
+// The CMS writes links and pictures as link::https://… and image::https://…
+export const splitText = (text: string): TextPart[] =>
+  text
+    .split(/((?:link|image)::https?:\/\/\S+)/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [, type, value] = /^(link|image)::(https?:\/\/\S+)$/.exec(part) ?? []
+      return type ? { type: type as 'link' | 'image', value } : { type: 'text', value: part }
+    })

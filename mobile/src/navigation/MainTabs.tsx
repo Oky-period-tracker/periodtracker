@@ -4,17 +4,32 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { type ReactNode, useEffect, useMemo } from 'react'
 
 import { useSession } from '../core/accounts/SessionContext'
+import { CategoryScreen } from '../features/encyclopedia/CategoryScreen'
+import { EncyclopediaProvider } from '../features/encyclopedia/EncyclopediaContext'
+import { EncyclopediaScreen } from '../features/encyclopedia/EncyclopediaScreen'
+import { TopicScreen } from '../features/encyclopedia/TopicScreen'
 import { LegalScreen } from '../features/legal/LegalScreen'
 import { MyBackgroundScreen } from '../features/settings/MyBackgroundScreen'
 import { MyFriendScreen } from '../features/settings/MyFriendScreen'
 import { MyProfileScreen } from '../features/settings/MyProfileScreen'
 import { SettingsScreen } from '../features/settings/SettingsScreen'
-import { EncyclopediaPlaceholderScreen } from '../screens/EncyclopediaPlaceholderScreen'
 import { FeedPlaceholderScreen } from '../screens/FeedPlaceholderScreen'
 import { SafeSpacePlaceholderScreen } from '../screens/SafeSpacePlaceholderScreen'
 import { LayoutContext } from '../ui/LayoutContext'
 import { startFrom } from './startFrom'
 import { TabBar } from './TabBar'
+
+const EncyclopediaStack = createNativeStackNavigator({
+  screenOptions: { headerShown: false },
+  layout: ({ children }) => <EncyclopediaProvider>{children}</EncyclopediaProvider>,
+  screens: {
+    EncyclopediaHome: EncyclopediaScreen,
+    EncyclopediaCategory: CategoryScreen,
+    EncyclopediaTopic: TopicScreen,
+  },
+})
+
+export type EncyclopediaParams = StaticParamList<typeof EncyclopediaStack>
 
 const SettingsStack = createNativeStackNavigator({
   screenOptions: { headerShown: false },
@@ -34,7 +49,7 @@ export const MainTabs = createBottomTabNavigator({
   tabBar: (props) => <TabBar {...props} />,
   screens: {
     Feed: FeedPlaceholderScreen,
-    Encyclopedia: EncyclopediaPlaceholderScreen,
+    Encyclopedia: EncyclopediaStack,
     SafeSpace: SafeSpacePlaceholderScreen,
     Settings: SettingsStack,
   },

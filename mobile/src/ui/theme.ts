@@ -34,6 +34,7 @@ export const colors = {
     red: '#C62828',
   },
   backdrop: 'rgba(20,20,30,0.6)',
+  emojis: ['#BDE3E8', '#F9A8C0', '#FFE066', '#F4C7C3'],
   points: { green: '#A4D233', blue: '#32B8DE', pink: '#DB307A', orange: '#FF9800' },
 } as const
 

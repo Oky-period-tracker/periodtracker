@@ -148,5 +148,15 @@
   "deleteTitle": "Supprimer ton compte ?",
   "deleteText": "Cela supprime ton profil, tes jours de règles et ton journal, sur ce téléphone et dans la sauvegarde d'Oky. Tu ne pourras pas revenir en arrière.",
   "deleteYes": "Oui, tout supprimer",
-  "deleteNo": "Non, garder mon compte"
+  "deleteNo": "Non, garder mon compte",
+
+  "exploreTitle": "Explore !",
+  "exploreText": "Une question ? Un doute ? Une peur ? Je suis là pour toi. Explore notre encyclopédie ci-dessous.",
+  "searchEncyclopedia": "Chercher dans l'encyclopédie",
+  "searchPlaceholder": "Écris pour chercher",
+  "clearSearch": "Effacer la recherche",
+  "nothingFound": "Aucun résultat. Essaie un autre mot.",
+  "moreResults": "Voici les {count} premiers. Ajoute un mot pour trouver ta réponse.",
+  "articlesLoading": "Chargement des articles…",
+  "articlesFailed": "Connecte-toi à Internet pour charger les articles."
 }

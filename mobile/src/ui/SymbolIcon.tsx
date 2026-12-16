@@ -21,6 +21,7 @@ const shapes = {
     'M15.5 5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0zM3.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0zM15.5 19a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0zM8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   chevronRight: 'M9 6l6 6-6 6',
+  search: 'M17.5 11a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0M16 16l4.5 4.5',
 } as const
 
 export type SymbolName = keyof typeof shapes

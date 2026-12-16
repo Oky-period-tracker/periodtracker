@@ -12,13 +12,14 @@ import { ComingSoon } from '../../ui/ComingSoon'
 import { CloudIcon } from '../../ui/icons'
 import { LanguagePopup } from '../../ui/LanguagePopup'
 import { Popup } from '../../ui/Popup'
+import { PressableRow, RowGroup } from '../../ui/Rows'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SymbolIcon } from '../../ui/SymbolIcon'
 import { colors, space } from '../../ui/theme'
 import { themeNames } from '../profile/ThemePicker'
 import { DeleteAccountPopup } from './DeleteAccountPopup'
 import { LogOutPopup } from './LogOutPopup'
-import { PressableRow, SettingsGroup, SettingsRow } from './SettingsRow'
+import { SettingsRow } from './SettingsRow'
 
 type OpenPopup = 'language' | 'logOut' | 'delete' | 'share' | 'comingSoon'
 
@@ -44,7 +45,7 @@ export function SettingsScreen() {
 
   return (
     <ScreenLayout title={t('tabSettings')}>
-      <SettingsGroup>
+      <RowGroup>
         <PressableRow
           label={profile.name}
           detail={profileDetail}
@@ -68,9 +69,9 @@ export function SettingsScreen() {
           color="orange"
           onPress={() => setPopup('logOut')}
         />
-      </SettingsGroup>
+      </RowGroup>
 
-      <SettingsGroup title={t('makeOkyYours')}>
+      <RowGroup title={t('makeOkyYours')}>
         <SettingsRow
           label={t('myFriend')}
           detail={avatars.find(({ id }) => id === profile.avatar)?.name}
@@ -92,9 +93,9 @@ export function SettingsScreen() {
           color="green"
           onPress={() => setPopup('language')}
         />
-      </SettingsGroup>
+      </RowGroup>
 
-      <SettingsGroup>
+      <RowGroup>
         <SettingsRow
           label={t('tabSafeSpace')}
           detail={t('safeSpaceDetail')}
@@ -102,9 +103,9 @@ export function SettingsScreen() {
           color="purple"
           onPress={() => setPopup('comingSoon')}
         />
-      </SettingsGroup>
+      </RowGroup>
 
-      <SettingsGroup>
+      <RowGroup>
         <SettingsRow
           label={t('tutorials')}
           detail={t('tutorialsDetail')}
@@ -112,9 +113,9 @@ export function SettingsScreen() {
           color="navy"
           onPress={() => setPopup('comingSoon')}
         />
-      </SettingsGroup>
+      </RowGroup>
 
-      <SettingsGroup title={t('aboutOky')}>
+      <RowGroup title={t('aboutOky')}>
         <SettingsRow
           label={t('aboutOky')}
           icon="info"
@@ -140,9 +141,9 @@ export function SettingsScreen() {
           onPress={() => setPopup('comingSoon')}
         />
         <SettingsRow label={t('shareOky')} icon="share" color="green" onPress={share} />
-      </SettingsGroup>
+      </RowGroup>
 
-      <SettingsGroup>
+      <RowGroup>
         <SettingsRow
           label={t('deleteMyAccount')}
           icon="trash"
@@ -150,7 +151,7 @@ export function SettingsScreen() {
           isDanger
           onPress={() => setPopup('delete')}
         />
-      </SettingsGroup>
+      </RowGroup>
 
       {popup === 'language' && <LanguagePopup onClose={closePopup} />}
       {popup === 'logOut' && <LogOutPopup onClose={closePopup} />}

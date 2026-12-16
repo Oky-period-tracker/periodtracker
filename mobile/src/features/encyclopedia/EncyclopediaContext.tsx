@@ -1,0 +1,49 @@
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+
+import { useAccounts } from '../../core/accounts/AccountServiceContext'
+import { ageFromDateOfBirth } from '../../core/accounts/rules'
+import { useProfile } from '../../core/accounts/SessionContext'
+import { articlesForAge, toCategories } from '../../core/articles/articles'
+import type { Article, Category } from '../../core/articles/types'
+import { useArticles } from './ArticlesContext'
+
+// What this person may read. Undefined until there are articles.
+type Encyclopedia = { articles: Article[]; categories: Category[] } | undefined
+
+const EncyclopediaContext = createContext<Encyclopedia>(undefined)
+
+export function EncyclopediaProvider({ children }: { children: ReactNode }) {
+  const { articles } = useArticles()
+  const age = useAge()
+
+  const encyclopedia = useMemo<Encyclopedia>(() => {
+    const allowed = articles && articlesForAge(articles, age)
+    return allowed && { articles: allowed, categories: toCategories(allowed) }
+  }, [age, articles])
+
+  return (
+    <EncyclopediaContext.Provider value={encyclopedia}>{children}</EncyclopediaContext.Provider>
+  )
+}
+
+export const useEncyclopedia = () => useContext(EncyclopediaContext)
+
+function useAge(): number | undefined {
+  const accounts = useAccounts()
+  const profile = useProfile()
+  const [age, setAge] = useState<number>()
+
+  // Saving the profile gives a new one, so a changed age is read again
+  useEffect(() => {
+    let isCurrent = true
+    accounts.getDetails(profile.id).then(
+      ({ dateOfBirth }) => isCurrent && setAge(ageFromDateOfBirth(dateOfBirth, new Date())),
+      () => isCurrent && setAge(undefined),
+    )
+    return () => {
+      isCurrent = false
+    }
+  }, [accounts, profile])
+
+  return age
+}

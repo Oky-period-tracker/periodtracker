@@ -148,5 +148,15 @@
   "deleteTitle": "Delete your account?",
   "deleteText": "This deletes your profile, your period days and your diary, on this phone and in Oky's backup. You can't undo this.",
   "deleteYes": "Yes, delete everything",
-  "deleteNo": "No, keep my account"
+  "deleteNo": "No, keep my account",
+
+  "exploreTitle": "Explore!",
+  "exploreText": "A question? A doubt? A fear? I am here for you. Explore our encyclopedia below.",
+  "searchEncyclopedia": "Search the encyclopedia",
+  "searchPlaceholder": "Type to search",
+  "clearSearch": "Clear the search",
+  "nothingFound": "Nothing found. Try another word.",
+  "moreResults": "These are the first {count}. Add a word to find your answer.",
+  "articlesLoading": "Loading the articles…",
+  "articlesFailed": "Connect to the internet to load the articles."
 }

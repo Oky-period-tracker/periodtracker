@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FlatList, Pressable, StyleSheet } from 'react-native'
 
+import { simplify } from '../core/text'
 import { useI18n } from '../i18n/I18nProvider'
 import { AppText } from './AppText'
 import { Field, fieldBox } from './Field'
@@ -20,9 +21,6 @@ type Props<T extends string> = {
   searchable?: boolean
   alwaysShown?: T // the option that any search keeps, such as "Other"
 }
-
-// Without accents and capitals, so "cote" finds "Côte d'Ivoire"
-const simplify = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 export function SelectField<T extends string>({
   label,

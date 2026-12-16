@@ -1,0 +1,99 @@
+import {
+  articlesForAge,
+  parseArticles,
+  searchArticles,
+  splitText,
+  toCategories,
+} from '../../src/core/articles/articles'
+import { englishArticles, frenchArticles, item } from '../helpers/articles'
+
+const ids = (articles: { id: string }[]) => articles.map(({ id }) => id)
+
+describe('reading the answer of the CMS', () => {
+  test('keeps what the app needs', () => {
+    expect(
+      parseArticles([item('a', { ageRestrictionLevel: 12, article_text: ' Hello \n' })]),
+    ).toEqual([
+      {
+        id: 'a',
+        title: 'Title a',
+        text: 'Hello',
+        minimumAge: 12,
+        category: { id: 'puberty', title: 'Puberty', emoji: '🌷' },
+        topic: { id: 'body', title: 'Body changes' },
+      },
+    ])
+  })
+
+  test('an article without a title uses its topic', () => {
+    expect(parseArticles([item('a', { article_heading: '  ' })])[0].title).toBe('Body changes')
+  })
+
+  test('lines do not break inside a French word or before its punctuation', () => {
+    const [article] = parseArticles([
+      item('a', { article_heading: 'Qu´est-ce qui m´arrive ?', article_text: 'Dis « oui » !' }),
+    ])
+    expect(article.title).toBe('Qu’est-ce qui m’arrive\u00a0?')
+    expect(article.text).toBe('Dis «\u00a0oui\u00a0»\u00a0!')
+  })
+
+  test('broken articles are left out', () => {
+    const broken = [null, 'text', {}, item('a', { article_text: null }), item('b', { cat_id: 3 })]
+    expect(ids(parseArticles([...broken, item('c')]))).toEqual(['c'])
+  })
+
+  test.each([[[]], [{}], [null], ['<html>'], [[{}]]])('refuses %j', (answer) => {
+    expect(() => parseArticles(answer)).toThrow()
+  })
+})
+
+test('an article is shown only from its age', () => {
+  expect(ids(articlesForAge(englishArticles, 15))).not.toContain('adults')
+  expect(ids(articlesForAge(englishArticles, 16))).toContain('adults')
+  expect(ids(articlesForAge(englishArticles, undefined))).toEqual(['spots', 'grow', 'sad'])
+})
+
+test('articles are grouped by category and topic, in the order of the CMS', () => {
+  const categories = toCategories(englishArticles)
+  expect(categories.map(({ title }) => title)).toEqual(['Puberty', 'Mental health'])
+  expect(categories[0].topics).toHaveLength(1)
+  expect(ids(categories[0].topics[0].articles)).toEqual(['spots', 'grow', 'adults'])
+})
+
+describe('searching', () => {
+  test('titles come before texts', () => {
+    const articles = parseArticles([
+      item('text', { article_text: 'About skin' }),
+      item('title', { article_heading: 'My skin' }),
+    ])
+    expect(ids(searchArticles(articles, 'SKIN'))).toEqual(['title', 'text'])
+  })
+
+  test('every word is needed, in any order', () => {
+    expect(ids(searchArticles(englishArticles, 'spots why'))).toEqual(['spots'])
+    expect(searchArticles(englishArticles, 'spots sad')).toEqual([])
+  })
+
+  test('the category and the topic count too', () => {
+    expect(ids(searchArticles(englishArticles, 'mental'))).toEqual(['sad'])
+  })
+
+  test.each(["l'ovulation", 'l’ovulation', 'OVULATION', 'regles', 'puberté'])(
+    'accents and apostrophes do not matter: %s',
+    (query) => {
+      expect(ids(searchArticles(frenchArticles, query))).toEqual(['fr-1'])
+    },
+  )
+})
+
+test('links and pictures are taken out of the text', () => {
+  expect(splitText('Read link::https://okyapp.info now.\nimage::https://a.b/c.png')).toEqual([
+    { type: 'text', value: 'Read' },
+    { type: 'link', value: 'https://okyapp.info' },
+    { type: 'text', value: 'now.' },
+    { type: 'image', value: 'https://a.b/c.png' },
+  ])
+  expect(splitText('link::javascript:alert(1)')).toEqual([
+    { type: 'text', value: 'link::javascript:alert(1)' },
+  ])
+})

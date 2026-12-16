@@ -4,10 +4,19 @@ import { AppRoot } from '../../src/AppRoot'
 import { demoAccounts } from '../../src/core/accounts/demoAccounts'
 import { createMemoryAccountService } from '../../src/core/accounts/memoryAccountService'
 import type { AccountService } from '../../src/core/accounts/types'
+import type { ArticleService } from '../../src/core/articles/types'
+import { englishArticles } from './articles'
+
+const sampleArticles: ArticleService = {
+  readSaved: async () => null,
+  download: async () => englishArticles,
+}
 
 export const renderApp = ({
   accounts = createMemoryAccountService(),
-}: { accounts?: AccountService } = {}) => render(<AppRoot accounts={accounts} />)
+  articles = sampleArticles,
+}: { accounts?: AccountService; articles?: ArticleService } = {}) =>
+  render(<AppRoot accounts={accounts} articles={articles} />)
 
 export const button = (name: string) => screen.getByRole('button', { name })
 
@@ -68,14 +77,18 @@ const bornLongBeforeToday = () => {
 }
 
 // Opens the app as Ari: saved online, avatar Ari, background Hills, 14 years old, in Morocco
-export const renderAsAri = async () => {
+export const renderAsAri = async ({
+  articles,
+  prepare,
+}: { articles?: ArticleService; prepare?(accounts: AccountService): void } = {}) => {
   const accounts = createMemoryAccountService(
     demoAccounts.map((account) => ({
       ...account,
       details: { ...account.details, dateOfBirth: bornLongBeforeToday() },
     })),
   )
-  await renderApp({ accounts })
+  prepare?.(accounts)
+  await renderApp({ accounts, articles })
   await press("I'm back")
   await press('Ari, Saved online')
   await type('Your password', 'oky')

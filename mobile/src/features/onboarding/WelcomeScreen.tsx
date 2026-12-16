@@ -3,13 +3,12 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { useAccounts } from '../../core/accounts/AccountServiceContext'
-import { type Language, languages, useI18n } from '../../i18n/I18nProvider'
+import { useI18n } from '../../i18n/I18nProvider'
 import { AppText } from '../../ui/AppText'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
-import { ChoiceButton } from '../../ui/ChoiceButton'
+import { LanguagePopup } from '../../ui/LanguagePopup'
 import { OkyFace } from '../../ui/OkyFace'
-import { Popup } from '../../ui/Popup'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { space } from '../../ui/theme'
 
@@ -62,37 +61,9 @@ export function WelcomeScreen() {
   )
 }
 
-function LanguagePopup({ onClose }: { onClose(): void }) {
-  const { t, language, setLanguage } = useI18n()
-  const [selected, setSelected] = useState<Language>(language)
-
-  return (
-    <Popup visible onClose={onClose} title={t('language')}>
-      <View accessibilityRole="radiogroup" style={styles.languages}>
-        {languages.map(({ value, label }) => (
-          <ChoiceButton
-            key={value}
-            label={label}
-            selected={value === selected}
-            onPress={() => setSelected(value)}
-          />
-        ))}
-      </View>
-      <Button
-        label={t('confirm')}
-        onPress={() => {
-          setLanguage(selected)
-          onClose()
-        }}
-      />
-    </Popup>
-  )
-}
-
 const styles = StyleSheet.create({
   body: { gap: space.l, paddingTop: space.xl },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.l, marginTop: space.l },
   action: { flexGrow: 1, flexBasis: 140 },
   language: { flexGrow: 1, justifyContent: 'flex-end', alignItems: 'flex-end' },
-  languages: { gap: space.s },
 })

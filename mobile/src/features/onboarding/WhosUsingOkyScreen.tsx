@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useAccounts } from '../../core/accounts/AccountServiceContext'
 import type { Profile } from '../../core/accounts/types'
 import { useI18n } from '../../i18n/I18nProvider'
+import { startFrom } from '../../navigation/startFrom'
 import { AppText } from '../../ui/AppText'
 import { Avatar } from '../../ui/Avatar'
 import { Button } from '../../ui/Button'
@@ -40,7 +41,11 @@ export function WhosUsingOkyScreen() {
   }, [load])
 
   return (
-    <ScreenLayout onBack={navigation.goBack}>
+    <ScreenLayout
+      onBack={() =>
+        navigation.canGoBack() ? navigation.goBack() : navigation.dispatch(startFrom('Welcome'))
+      }
+    >
       <SpeechBubble title={t('whoTitle')} text={t('whoText')} />
       {hasFailed && (
         <Card>

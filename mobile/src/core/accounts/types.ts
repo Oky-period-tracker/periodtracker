@@ -27,12 +27,25 @@ export type SignUpInput = {
   secretAnswer: string
 }
 
+export type Details = Pick<
+  SignUpInput,
+  'dateOfBirth' | 'country' | 'province' | 'location' | 'gender'
+>
+
+export type ProfileChanges = Partial<Pick<Profile, 'name' | 'avatar' | 'theme'> & Details>
+
+export type DeleteResult = { ok: true } | { ok: false; reason: 'wrong_password' }
+
 export type LogInResult =
   { ok: true; profile: Profile } | { ok: false; reason: 'wrong_credentials' }
 
 export interface AccountService {
   listProfiles(): Promise<Profile[]>
-  isNameAvailable(name: string): Promise<boolean>
+  // A profile that changes its name gives its own id: its current name is not "taken"
+  isNameAvailable(name: string, exceptId?: string): Promise<boolean>
   signUp(input: SignUpInput): Promise<Profile>
   logIn(name: string, password: string): Promise<LogInResult>
+  getDetails(id: string): Promise<Details>
+  updateProfile(id: string, changes: ProfileChanges): Promise<Profile>
+  deleteAccount(id: string, password: string): Promise<DeleteResult>
 }

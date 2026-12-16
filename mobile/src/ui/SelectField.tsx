@@ -64,7 +64,7 @@ export function SelectField<T extends string>({
         <ChevronDownIcon size={18} color={colors.textMuted} />
       </Pressable>
 
-      <Popup visible={isOpen} onClose={close} title={label} atTop={searchable}>
+      <Popup visible={isOpen} onClose={close} title={label} atTop={searchable} scrolls={false}>
         {searchable && <TextField label={t('search')} value={search} onChangeText={setSearch} />}
         <FlatList
           data={shown}
@@ -77,7 +77,7 @@ export function SelectField<T extends string>({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={item.label}
-              accessibilityState={{ selected: item.value === value }}
+              aria-selected={item.value === value}
               onPress={() => {
                 onChange(item.value)
                 close()

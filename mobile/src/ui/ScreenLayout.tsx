@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useContext, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,6 +16,7 @@ import { AppText } from './AppText'
 import { Background } from './Background'
 import { ComingSoon } from './ComingSoon'
 import { ArrowLeftIcon, HelpIcon } from './icons'
+import { LayoutContext } from './LayoutContext'
 import { colors, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space } from './theme'
 
 type Props = {
@@ -26,8 +27,9 @@ type Props = {
   children: ReactNode
 }
 
-export function ScreenLayout({ theme = 'hills', title, onBack, footer, children }: Props) {
+export function ScreenLayout({ theme, title, onBack, footer, children }: Props) {
   const { t } = useI18n()
+  const layout = useContext(LayoutContext)
   // Between Back and Help, a small phone has no room for a long word
   const isNarrow = useWindowDimensions().width < 360
   const [isHelpOpen, setIsHelpOpen] = useState(false)
@@ -39,8 +41,11 @@ export function ScreenLayout({ theme = 'hills', title, onBack, footer, children 
   )
 
   return (
-    <Background theme={theme}>
-      <SafeAreaView style={styles.fill}>
+    <Background theme={theme ?? layout.theme}>
+      <SafeAreaView
+        style={styles.fill}
+        edges={layout.hasTabBar ? ['top', 'left', 'right'] : undefined}
+      >
         <View style={styles.header}>
           {onBack && (
             <Pressable

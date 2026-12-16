@@ -113,6 +113,40 @@
   "startNewAccount": "Créer un compte",
 
   "feedTitle": "Bienvenue, {name} !",
-  "feedText": "Le fil d'actualité sera ici.",
-  "startAgain": "Recommencer"
+
+  "save": "Enregistrer",
+  "tabFeed": "Accueil",
+  "tabEncyclopedia": "Encyclopédie",
+  "tabSafeSpace": "Mon espace",
+  "tabSettings": "Réglages",
+
+  "onThisPhone": "Seulement sur ce téléphone",
+  "editMyProfile": "Modifier mon profil",
+  "switchOrLogOut": "Changer de profil ou se déconnecter",
+  "makeOkyYours": "Personnalise Oky",
+  "myProfile": "Mon profil",
+  "myProfileText": "Tu peux modifier tes informations à tout moment.",
+  "myFriend": "Mon avatar",
+  "myFriendText": "Choisis un avatar pour t'accompagner dans Oky. Tu peux en changer à tout moment.",
+  "myBackground": "Mon fond d'écran",
+  "myBackgroundText": "Choisis un fond d'écran qui te plaît. Tu peux en changer à tout moment.",
+  "safeSpaceDetail": "Rappels, prévisions, code PIN",
+  "tutorials": "Tutoriels",
+  "tutorialsDetail": "Apprends à utiliser Oky",
+  "aboutOky": "À propos d'Oky",
+  "contactOky": "Contacter Oky",
+  "shareOky": "Partager Oky",
+  "shareMessage": "J'utilise Oky pour mieux connaître mon corps et la puberté. Essaie aussi : https://okyapp.info",
+  "shareCopy": "Copie ce texte pour partager Oky :",
+
+  "logOutTitle": "Changer de profil ou te déconnecter ?",
+  "logOutText": "Ton profil reste sur ce téléphone. Pour revenir, touche ton nom.",
+  "logOutYes": "Oui, me déconnecter",
+  "logOutNo": "Non, rester",
+
+  "deleteMyAccount": "Supprimer mon compte",
+  "deleteTitle": "Supprimer ton compte ?",
+  "deleteText": "Cela supprime ton profil, tes jours de règles et ton journal, sur ce téléphone et dans la sauvegarde d'Oky. Tu ne pourras pas revenir en arrière.",
+  "deleteYes": "Oui, tout supprimer",
+  "deleteNo": "Non, garder mon compte"
 }

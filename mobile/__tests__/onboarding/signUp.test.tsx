@@ -11,6 +11,7 @@ import {
   pick,
   press,
   renderApp,
+  tab,
   type,
 } from '../helpers/renderApp'
 
@@ -80,8 +81,11 @@ test('nothing of the sign-up is left for the next person', async () => {
   await setUp()
   await fillProtect()
   await press('Continue')
-  await press('Start again')
-  await goToAboutYou()
+  await tab('Settings')
+  await press('Switch profile or log out')
+  await press('Yes, log out')
+  await press('New profile')
+  await goToAboutYou({ from: 'Before we begin' })
 
   expect(screen.getByLabelText('What should we call you?')).toHaveDisplayValue('')
 })

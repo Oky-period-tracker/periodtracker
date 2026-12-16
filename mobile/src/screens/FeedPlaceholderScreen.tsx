@@ -1,33 +1,16 @@
-import { type StaticScreenProps, useNavigation } from '@react-navigation/native'
-
-import type { ThemeId } from '../core/accounts/types'
+import { useProfile } from '../core/accounts/SessionContext'
 import { useI18n } from '../i18n/I18nProvider'
-import { startFrom } from '../navigation/startFrom'
-import { AppText } from '../ui/AppText'
-import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
 import { ScreenLayout } from '../ui/ScreenLayout'
+import { SpeechBubble } from '../ui/SpeechBubble'
 
-// Until the Feed exists
-export function FeedPlaceholderScreen({
-  route,
-}: StaticScreenProps<{ name: string; theme: ThemeId }>) {
+// Until this section exists
+export function FeedPlaceholderScreen() {
   const { t } = useI18n()
-  const navigation = useNavigation()
+  const { name, avatar } = useProfile()
 
   return (
-    <ScreenLayout theme={route.params.theme}>
-      <Card>
-        <AppText variant="title" accessibilityRole="header">
-          {t('feedTitle', { name: route.params.name })}
-        </AppText>
-        <AppText>{t('feedText')}</AppText>
-        <Button
-          label={t('startAgain')}
-          variant="plain"
-          onPress={() => navigation.dispatch(startFrom('Welcome'))}
-        />
-      </Card>
+    <ScreenLayout title={t('tabFeed')}>
+      <SpeechBubble title={t('feedTitle', { name })} text={t('comingSoon')} speaker={avatar} />
     </ScreenLayout>
   )
 }

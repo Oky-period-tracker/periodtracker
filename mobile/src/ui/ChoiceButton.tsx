@@ -11,7 +11,7 @@ export function ChoiceButton({ label, selected, onPress, icon }: Props) {
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={[styles.choice, selected && styles.selected]}
     >

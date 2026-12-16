@@ -6,7 +6,7 @@ import { Avatar } from './Avatar'
 import { OkyFace } from './OkyFace'
 import { colors, radius, space } from './theme'
 
-type Props = { title: string; text: string; speaker?: AvatarId }
+type Props = { title?: string; text: string; speaker?: AvatarId }
 
 export function SpeechBubble({ title, text, speaker }: Props) {
   return (
@@ -14,9 +14,11 @@ export function SpeechBubble({ title, text, speaker }: Props) {
       {speaker ? <Avatar id={speaker} size={SPEAKER_SIZE} /> : <OkyFace size={SPEAKER_SIZE} />}
       <View style={styles.bubble}>
         <View style={styles.spike} />
-        <AppText variant="title" accessibilityRole="header">
-          {title}
-        </AppText>
+        {title && (
+          <AppText variant="title" accessibilityRole="header">
+            {title}
+          </AppText>
+        )}
         <AppText>{text}</AppText>
       </View>
     </View>

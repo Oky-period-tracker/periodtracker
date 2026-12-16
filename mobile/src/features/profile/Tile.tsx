@@ -19,7 +19,7 @@ export function Tile({ label, selected, onPress, width, height, children }: Prop
     <Pressable
       accessibilityRole={selected === undefined ? 'button' : 'radio'}
       accessibilityLabel={label}
-      accessibilityState={selected === undefined ? undefined : { checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={[styles.tile, { width, minHeight: height }, selected && styles.selected]}
     >

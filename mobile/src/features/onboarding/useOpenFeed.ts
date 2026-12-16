@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native'
 import { useCallback } from 'react'
 
+import { useSession } from '../../core/accounts/SessionContext'
 import type { Profile } from '../../core/accounts/types'
 import { startFrom } from '../../navigation/startFrom'
 import { useSignUp } from './SignUpContext'
@@ -9,12 +10,14 @@ import { useSignUp } from './SignUpContext'
 export function useOpenFeed() {
   const navigation = useNavigation()
   const { clear } = useSignUp()
+  const { open } = useSession()
 
   return useCallback(
-    ({ name, theme }: Profile) => {
+    (profile: Profile) => {
       clear()
-      navigation.dispatch(startFrom('Feed', { name, theme }))
+      open(profile)
+      navigation.dispatch(startFrom('Main'))
     },
-    [clear, navigation],
+    [clear, navigation, open],
   )
 }

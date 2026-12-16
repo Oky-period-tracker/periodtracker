@@ -20,7 +20,17 @@ const StaticNavigation = createStaticNavigation(RootStack)
 export const getAddress: typeof getPathFromState = (state, options) => {
   const { name } = state.routes[state.index ?? state.routes.length - 1]
   const route = routes[name as keyof typeof routes]
-  return 'linking' in route ? getPathFromState(state, options) : `/${name}`
+  return 'linking' in route ? getPathFromState(state, options) : `/${openScreen(state)}`
+}
+
+// The tabs and the settings contain screens of their own
+function openScreen(state: Parameters<typeof getPathFromState>[0]): string {
+  const route = state.routes[state.index ?? state.routes.length - 1]
+  if (route.state) {
+    return openScreen(route.state)
+  }
+  // The tabs open on the Feed, and have no state until they are on the screen
+  return route.name === 'Main' ? 'Feed' : route.name
 }
 
 export function Navigation() {

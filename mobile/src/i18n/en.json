@@ -113,6 +113,40 @@
   "startNewAccount": "Start a new account",
 
   "feedTitle": "Welcome, {name}!",
-  "feedText": "The Feed will be here.",
-  "startAgain": "Start again"
+
+  "save": "Save",
+  "tabFeed": "Feed",
+  "tabEncyclopedia": "Encyclopedia",
+  "tabSafeSpace": "Safe space",
+  "tabSettings": "Settings",
+
+  "onThisPhone": "Only on this phone",
+  "editMyProfile": "Edit my profile",
+  "switchOrLogOut": "Switch profile or log out",
+  "makeOkyYours": "Make Oky yours",
+  "myProfile": "My profile",
+  "myProfileText": "You can change your details at any time.",
+  "myFriend": "My friend",
+  "myFriendText": "Choose a friend to join you in Oky. You can change your friend at any time.",
+  "myBackground": "My background",
+  "myBackgroundText": "Pick a background that you like. You can change it at any time.",
+  "safeSpaceDetail": "Reminders, predictions, PIN",
+  "tutorials": "Tutorials",
+  "tutorialsDetail": "Learn how to use Oky",
+  "aboutOky": "About Oky",
+  "contactOky": "Contact Oky",
+  "shareOky": "Share Oky",
+  "shareMessage": "I use Oky to learn about my body and growing up. Try it too: https://okyapp.info",
+  "shareCopy": "Copy this text to share Oky:",
+
+  "logOutTitle": "Switch profile or log out?",
+  "logOutText": "Your profile stays on this phone. To come back, tap your name.",
+  "logOutYes": "Yes, log out",
+  "logOutNo": "No, stay",
+
+  "deleteMyAccount": "Delete my account",
+  "deleteTitle": "Delete your account?",
+  "deleteText": "This deletes your profile, your period days and your diary, on this phone and in Oky's backup. You can't undo this.",
+  "deleteYes": "Yes, delete everything",
+  "deleteNo": "No, keep my account"
 }

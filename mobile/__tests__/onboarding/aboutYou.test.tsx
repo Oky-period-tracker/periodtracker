@@ -1,5 +1,6 @@
 import { screen, userEvent } from '@testing-library/react-native'
 
+import { demoAccounts } from '../../src/core/accounts/demoAccounts'
 import { createMemoryAccountService } from '../../src/core/accounts/memoryAccountService'
 import {
   button,
@@ -59,6 +60,7 @@ test.each([
   const accounts = createMemoryAccountService([
     {
       profile: { id: '1', name: 'Amina', avatar: 'ari', theme: 'hills', savedOnline: true },
+      details: demoAccounts[0].details,
       password: 'secret',
     },
   ])

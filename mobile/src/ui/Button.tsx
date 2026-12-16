@@ -4,10 +4,17 @@ import { ActivityIndicator, Pressable, StyleSheet } from 'react-native'
 import { AppText } from './AppText'
 import { colors, MIN_TOUCH, radius, space } from './theme'
 
+const variants = {
+  primary: { background: colors.primary, text: colors.onPrimary },
+  plain: { background: colors.surface, text: colors.onPrimary },
+  danger: { background: colors.danger, text: colors.onDark },
+  calm: { background: colors.calm, text: colors.onDark },
+}
+
 type Props = {
   label: string
   onPress(): void | Promise<void>
-  variant?: 'primary' | 'plain'
+  variant?: keyof typeof variants
   disabled?: boolean
 }
 
@@ -40,20 +47,24 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled, busy: isBusy }}
+      aria-disabled={disabled}
+      aria-busy={isBusy}
       disabled={disabled}
       onPress={handlePress}
       style={({ pressed }) => [
         styles.button,
-        variant === 'primary' ? styles.primary : styles.plain,
+        { backgroundColor: variants[variant].background },
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
-      <AppText variant="label" style={[styles.label, isBusy && styles.hidden]}>
+      <AppText
+        variant="label"
+        style={[styles.label, { color: variants[variant].text }, isBusy && styles.hidden]}
+      >
         {label}
       </AppText>
-      {isBusy && <ActivityIndicator color={colors.onPrimary} style={styles.busy} />}
+      {isBusy && <ActivityIndicator color={variants[variant].text} style={styles.busy} />}
     </Pressable>
   )
 }
@@ -68,11 +79,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: colors.primary },
-  plain: { backgroundColor: colors.surface },
   pressed: { opacity: 0.8 },
   busy: StyleSheet.absoluteFill,
   hidden: { opacity: 0 },
   disabled: { opacity: 0.45 },
-  label: { color: colors.onPrimary, textAlign: 'center' },
+  label: { textAlign: 'center' },
 })

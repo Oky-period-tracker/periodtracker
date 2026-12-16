@@ -12,6 +12,14 @@ export function dateOfBirthFromAge(age: number, today: Date): string {
   return [year, month + 1, day].map((part) => String(part).padStart(2, '0')).join('-')
 }
 
+// 36 stands for "older than 35", as in the list of ages
+export function ageFromDateOfBirth(dateOfBirth: string, today: Date): number {
+  const [year, month, day] = dateOfBirth.split('-').map(Number)
+  const hadBirthday =
+    today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
+  return Math.min(today.getFullYear() - year - (hadBirthday ? 0 : 1), OLDER_THAN_35)
+}
+
 // For comparing names only. The name is stored as typed.
 export function normaliseName(name: string): string {
   return name.trim().toLowerCase()

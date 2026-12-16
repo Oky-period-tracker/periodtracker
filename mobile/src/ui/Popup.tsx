@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useI18n } from '../i18n/I18nProvider'
@@ -12,10 +12,11 @@ type Props = {
   onClose(): void
   title: string
   atTop?: boolean // for a popup with a text field: the keyboard covers the bottom
+  scrolls?: boolean // false when the content is a list, which scrolls by itself
   children: ReactNode
 }
 
-export function Popup({ visible, onClose, title, atTop = false, children }: Props) {
+export function Popup({ visible, onClose, title, atTop = false, scrolls = true, children }: Props) {
   const { t } = useI18n()
 
   return (
@@ -36,7 +37,17 @@ export function Popup({ visible, onClose, title, atTop = false, children }: Prop
                 <CrossIcon size={20} color={colors.onDark} />
               </Pressable>
             </View>
-            {children}
+            {scrolls ? (
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                style={styles.scroll}
+                contentContainerStyle={styles.content}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              children
+            )}
           </View>
         </SafeAreaView>
       </KeyboardAvoidingView>
@@ -62,6 +73,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     backgroundColor: colors.surface,
   },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  content: { gap: space.m },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.m },
   title: { flex: 1 },
   close: {

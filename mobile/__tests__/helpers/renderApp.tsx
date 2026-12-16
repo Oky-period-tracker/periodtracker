@@ -1,6 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native'
 
 import { AppRoot } from '../../src/AppRoot'
+import { demoAccounts } from '../../src/core/accounts/demoAccounts'
 import { createMemoryAccountService } from '../../src/core/accounts/memoryAccountService'
 import type { AccountService } from '../../src/core/accounts/types'
 
@@ -36,8 +37,10 @@ export const heading = (name: string) => screen.findByRole('header', { name })
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export const goToAboutYou = async () => {
-  await press("Let's begin")
+export const goToAboutYou = async ({ from = 'Welcome' } = {}) => {
+  if (from === 'Welcome') {
+    await press("Let's begin")
+  }
   await press('Agree and continue')
   await choose('Nur')
   await press('Continue')
@@ -53,4 +56,30 @@ export const fillAboutYou = async ({ name = 'Amina' } = {}) => {
   await pick('Which province do you live in?', 'Other', 'other')
   await choose('Village')
   await choose('Prefer not to say')
+}
+
+export const tab = async (name: string) => userEvent.press(await screen.findByRole('tab', { name }))
+
+// 14 years old, but not born on today's day: calculating the date from the age would change it
+const bornLongBeforeToday = () => {
+  const today = new Date()
+  const date = new Date(Date.UTC(today.getFullYear() - 14, today.getMonth(), today.getDate() - 100))
+  return date.toISOString().slice(0, 10)
+}
+
+// Opens the app as Ari: saved online, avatar Ari, background Hills, 14 years old, in Morocco
+export const renderAsAri = async () => {
+  const accounts = createMemoryAccountService(
+    demoAccounts.map((account) => ({
+      ...account,
+      details: { ...account.details, dateOfBirth: bornLongBeforeToday() },
+    })),
+  )
+  await renderApp({ accounts })
+  await press("I'm back")
+  await press('Ari, Saved online')
+  await type('Your password', 'oky')
+  await press('Log in')
+  await heading('Welcome, Ari!')
+  return accounts
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, TextInput, type TextStyle, View } from 'react-native'
 
 import { useI18n } from '../i18n/I18nProvider'
 import { CrossIcon } from './icons'
@@ -31,7 +31,7 @@ export function SearchField({ label, placeholder, value, onChangeText }: Props) 
         onChangeText={onChangeText}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        style={styles.input}
+        style={[styles.input, noOutline]}
       />
       {value !== '' && (
         <Pressable
@@ -47,6 +47,9 @@ export function SearchField({ label, placeholder, value, onChangeText }: Props) 
   )
 }
 
+/** On the web, the whole box shows the focus. React Native has no type for this value. */
+const noOutline = Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)
+
 const styles = StyleSheet.create({
   box: {
     minHeight: MIN_TOUCH,
@@ -60,7 +63,6 @@ const styles = StyleSheet.create({
   },
   focused: { borderColor: colors.link },
   input: {
-    outlineWidth: 0, // on the web, the whole box shows the focus
     flex: 1,
     alignSelf: 'stretch',
     minWidth: 0,

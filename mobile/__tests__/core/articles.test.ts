@@ -1,7 +1,7 @@
 import {
   articlesForAge,
   parseArticles,
-  searchArticles,
+  prepareSearch,
   splitText,
   toCategories,
 } from '../../src/core/articles/articles'
@@ -66,22 +66,32 @@ describe('searching', () => {
       item('text', { article_text: 'About skin' }),
       item('title', { article_heading: 'My skin' }),
     ])
-    expect(ids(searchArticles(articles, 'SKIN'))).toEqual(['title', 'text'])
+    expect(ids(prepareSearch(articles)('SKIN'))).toEqual(['title', 'text'])
   })
 
   test('every word is needed, in any order', () => {
-    expect(ids(searchArticles(englishArticles, 'spots why'))).toEqual(['spots'])
-    expect(searchArticles(englishArticles, 'spots sad')).toEqual([])
+    expect(ids(prepareSearch(englishArticles)('spots why'))).toEqual(['spots'])
+    expect(prepareSearch(englishArticles)('spots sad')).toEqual([])
   })
 
   test('the category and the topic count too', () => {
-    expect(ids(searchArticles(englishArticles, 'mental'))).toEqual(['sad'])
+    expect(ids(prepareSearch(englishArticles)('mental'))).toEqual(['sad'])
+  })
+
+  // This is slow on an old phone, and a search runs on each letter
+  test('the articles are simplified once, not on each search', () => {
+    const find = prepareSearch(englishArticles)
+    find('skin')
+    const normalize = jest.spyOn(String.prototype, 'normalize')
+    expect(ids(find('spots'))).toEqual(['spots'])
+    expect(normalize).toHaveBeenCalledTimes(1) // the search itself
+    normalize.mockRestore()
   })
 
   test.each(["l'ovulation", 'l’ovulation', 'OVULATION', 'regles', 'puberté'])(
     'accents and apostrophes do not matter: %s',
     (query) => {
-      expect(ids(searchArticles(frenchArticles, query))).toEqual(['fr-1'])
+      expect(ids(prepareSearch(frenchArticles)(query))).toEqual(['fr-1'])
     },
   )
 })

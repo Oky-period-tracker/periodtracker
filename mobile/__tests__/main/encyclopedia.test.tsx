@@ -4,6 +4,7 @@ import { Linking } from 'react-native'
 import { parseArticles } from '../../src/core/articles/articles'
 import type { Article, ArticleService } from '../../src/core/articles/types'
 import type { Language } from '../../src/i18n/I18nProvider'
+import * as Rows from '../../src/ui/Rows'
 import { englishArticles, frenchArticles, item } from '../helpers/articles'
 import { button, choose, heading, pick, press, renderAsAri, tab, type } from '../helpers/renderApp'
 
@@ -77,6 +78,17 @@ describe('searching', () => {
     await openEncyclopedia()
     await search('w')
     expect(await row('Mental health')).toBeTruthy()
+  })
+
+  test('the rows are not rendered again when the search stays the same', async () => {
+    await openEncyclopedia()
+    await search('why')
+    await row('Why am I sad?, Mental health · Feelings')
+    const linkRow = jest.spyOn(Rows, 'LinkRow')
+    await userEvent.type(screen.getByLabelText('Search the encyclopedia'), ' ')
+    expect(screen.getByLabelText('Search the encyclopedia')).toHaveDisplayValue('why ')
+    expect(linkRow).not.toHaveBeenCalled()
+    linkRow.mockRestore()
   })
 
   test('says when nothing is found', async () => {
@@ -159,6 +171,17 @@ describe('downloading', () => {
     await openEncyclopedia(articles)
     expect(await row('Puberty')).toBeTruthy()
     expect(screen.queryByText(FAILED)).toBeNull()
+  })
+
+  test('without internet, the saved articles are read only once', async () => {
+    const articles = fakeArticles({ en: englishArticles })
+    articles.download.mockRejectedValue(new Error('offline'))
+    await openEncyclopedia(articles)
+    await press('Puberty')
+    await press('Back')
+    expect(await row('Puberty')).toBeTruthy()
+    expect(articles.download.mock.calls.length).toBeGreaterThan(1) // it did try again
+    expect(articles.readSaved).toHaveBeenCalledTimes(1)
   })
 
   test('without internet and saved articles, it says so and can try again', async () => {

@@ -16,7 +16,7 @@ import { SettingsScreen } from '../features/settings/SettingsScreen'
 import { FeedPlaceholderScreen } from '../screens/FeedPlaceholderScreen'
 import { SafeSpacePlaceholderScreen } from '../screens/SafeSpacePlaceholderScreen'
 import { LayoutContext } from '../ui/LayoutContext'
-import { startFrom } from './startFrom'
+import { startFrom, startTabs } from './startFrom'
 import { TabBar } from './TabBar'
 
 const EncyclopediaStack = createNativeStackNavigator({
@@ -61,27 +61,34 @@ export const MainTabs = createBottomTabNavigator({
 type LayoutProps = {
   children: ReactNode
   navigation: Pick<NavigationProp<ParamListBase>, 'dispatch'>
+  route: { params?: { profileId?: string } }
 }
 
 /**
- * Nothing inside the tabs is rendered when nobody is logged in.
- * The browser's Back can still lead here after logging out: it then shows the first screen.
+ * The tabs are rendered only for the person who opened them.
+ * After logging out, the browser's Back and Forward can still lead here: without anybody logged in
+ * this shows the first screen, and for somebody else it starts from their own Feed.
  */
-function MainLayout({ children, navigation }: LayoutProps) {
+function MainLayout({ children, navigation, route }: LayoutProps) {
   const { profile } = useSession()
+  const isTheirs = profile !== null && profile.id === route.params?.profileId
   const theme = profile?.theme
   const layout = useMemo(() => theme && { theme, hasTabBar: true }, [theme])
 
   useEffect(() => {
-    if (!theme) {
-      navigation.dispatch(startFrom('Welcome'))
+    if (!isTheirs) {
+      navigation.dispatch(profile ? startTabs(profile) : startFrom('Welcome'))
     }
-  }, [navigation, theme])
+  }, [isTheirs, navigation, profile])
 
-  return layout && <LayoutContext.Provider value={layout}>{children}</LayoutContext.Provider>
+  return (
+    isTheirs && layout && <LayoutContext.Provider value={layout}>{children}</LayoutContext.Provider>
+  )
 }
 
 /** React Navigation calls this as a function, so the hooks need a component of their own */
-export const mainLayout = ({ children, navigation }: LayoutProps) => (
-  <MainLayout navigation={navigation}>{children}</MainLayout>
+export const mainLayout = ({ children, navigation, route }: LayoutProps) => (
+  <MainLayout navigation={navigation} route={route}>
+    {children}
+  </MainLayout>
 )

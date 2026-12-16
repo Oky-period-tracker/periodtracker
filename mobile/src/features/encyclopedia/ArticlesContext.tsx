@@ -38,6 +38,7 @@ export function ArticlesProvider({
   const [articles, setArticles] = useState<PerLanguage<Article[]>>({})
   const [hasFailed, setHasFailed] = useState<PerLanguage<boolean>>({})
   const isRunning = useRef<PerLanguage<boolean>>({})
+  const hasReadSaved = useRef<PerLanguage<boolean>>({})
   const checkedAt = useRef<PerLanguage<number>>({})
 
   const refresh = useCallback(async () => {
@@ -49,8 +50,9 @@ export function ArticlesProvider({
     const show = (found: Article[] | null) =>
       found && setArticles((current) => ({ ...current, [language]: found }))
     try {
-      if (checkedAt.current[language] === undefined) {
+      if (!hasReadSaved.current[language]) {
         show(await service.readSaved(language))
+        hasReadSaved.current[language] = true
       }
       show(await service.download(language))
       checkedAt.current[language] = Date.now()

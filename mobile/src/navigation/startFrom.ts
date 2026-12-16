@@ -7,6 +7,7 @@ import {
 import { useCallback } from 'react'
 
 import { useSession } from '../core/accounts/SessionContext'
+import type { Profile } from '../core/accounts/types'
 
 /**
  * Makes this screen the only one: Back cannot return to the earlier screens.
@@ -16,6 +17,9 @@ export const startFrom =
   (name: string, params?: object) =>
   (state: ReturnType<NavigationProp<ParamListBase>['getState']>) =>
     CommonActions.reset({ ...state, index: 0, routes: [{ name, params }] })
+
+/** Opens the tabs for this person. The id says whose screens they are: see MainLayout. */
+export const startTabs = ({ id }: Profile) => startFrom('Main', { profileId: id })
 
 /** Closes the session, and leaves the tabs for good */
 export function useLeave() {

@@ -3,12 +3,12 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 import { useAccounts } from '../../core/accounts/AccountServiceContext'
 import { ageFromDateOfBirth } from '../../core/accounts/rules'
 import { useProfile } from '../../core/accounts/SessionContext'
-import { articlesForAge, toCategories } from '../../core/articles/articles'
+import { articlesForAge, prepareSearch, toCategories } from '../../core/articles/articles'
 import type { Article, Category } from '../../core/articles/types'
 import { useArticles } from './ArticlesContext'
 
 /** What this person may read. Undefined until there are articles. */
-type Encyclopedia = { articles: Article[]; categories: Category[] } | undefined
+type Encyclopedia = { categories: Category[]; search(query: string): Article[] } | undefined
 
 const EncyclopediaContext = createContext<Encyclopedia>(undefined)
 
@@ -19,7 +19,12 @@ export function EncyclopediaProvider({ children }: { children: ReactNode }) {
 
   const encyclopedia = useMemo<Encyclopedia>(() => {
     const allowed = articles && articlesForAge(articles, age)
-    return allowed && { articles: allowed, categories: toCategories(allowed) }
+    return (
+      allowed && {
+        categories: toCategories(allowed),
+        search: prepareSearch(allowed),
+      }
+    )
   }, [age, articles])
 
   return (

@@ -1,9 +1,8 @@
 import { type NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { memo, useDeferredValue, useMemo, useState } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 
 import { useProfile } from '../../core/accounts/SessionContext'
-import { searchArticles } from '../../core/articles/articles'
 import type { Article, Category } from '../../core/articles/types'
 import { useI18n } from '../../i18n/I18nProvider'
 import type { EncyclopediaParams } from '../../navigation/MainTabs'
@@ -46,7 +45,7 @@ export function EncyclopediaScreen() {
           {query.length < MIN_SEARCH_LENGTH ? (
             <Categories categories={encyclopedia.categories} />
           ) : (
-            <Results articles={encyclopedia.articles} query={query} />
+            <Results find={encyclopedia.search} query={query} />
           )}
         </>
       ) : (
@@ -57,7 +56,7 @@ export function EncyclopediaScreen() {
 }
 
 /** One line per category. */
-function Categories({ categories }: { categories: Category[] }) {
+const Categories = memo(function Categories({ categories }: { categories: Category[] }) {
   const navigation = useNavigation<NavigationProp<EncyclopediaParams>>()
 
   return (
@@ -84,13 +83,19 @@ function Categories({ categories }: { categories: Category[] }) {
       ))}
     </RowGroup>
   )
-}
+})
 
-/** The articles that match the search, the best first. */
-function Results({ articles, query }: { articles: Article[]; query: string }) {
+/** The articles that match the search, the best first. Not rendered again on each letter typed. */
+const Results = memo(function Results({
+  find,
+  query,
+}: {
+  find(query: string): Article[]
+  query: string
+}) {
   const { t } = useI18n()
   const navigation = useNavigation<NavigationProp<EncyclopediaParams>>()
-  const results = useMemo(() => searchArticles(articles, query), [articles, query])
+  const results = useMemo(() => find(query), [find, query])
 
   if (results.length === 0) {
     return (
@@ -121,7 +126,7 @@ function Results({ articles, query }: { articles: Article[]; query: string }) {
       )}
     </>
   )
-}
+})
 
 /** Shown before the first download: loading, or how to try again. */
 function NoArticles() {

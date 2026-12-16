@@ -75,22 +75,29 @@ export function toCategories(articles: Article[]): Category[] {
   return [...categories.values()]
 }
 
-/** The articles with every word of the search. Those with all of them in the title come first. */
-export function searchArticles(articles: Article[], query: string): Article[] {
-  const words = simplify(query).split(/\s+/)
-  const hasWords = (text: string) => {
-    const simple = simplify(text)
-    return words.every((word) => simple.includes(word))
-  }
-  const inTitle = articles.filter(({ title }) => hasWords(title))
-  const elsewhere = articles.filter(
-    (article) =>
-      !inTitle.includes(article) &&
-      hasWords(
+/**
+ * Gives a search that returns the articles with every word. Those with all words in the title come
+ * first. The texts are simplified once, at the first search: on an old phone this takes a moment.
+ */
+export function prepareSearch(articles: Article[]): (query: string) => Article[] {
+  let index: { article: Article; title: string; all: string }[] | undefined
+
+  return (query) => {
+    index ??= articles.map((article) => ({
+      article,
+      title: simplify(article.title),
+      all: simplify(
         [article.title, article.text, article.category.title, article.topic.title].join(' '),
       ),
-  )
-  return [...inTitle, ...elsewhere]
+    }))
+    const words = simplify(query).split(/\s+/)
+    const hasWords = (text: string) => words.every((word) => text.includes(word))
+    const found = index.filter(({ all }) => hasWords(all))
+    return [
+      ...found.filter(({ title }) => hasWords(title)),
+      ...found.filter(({ title }) => !hasWords(title)),
+    ].map(({ article }) => article)
+  }
 }
 
 /** A piece of an article: text, the address of a link, or the address of a picture. */

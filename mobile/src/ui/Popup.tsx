@@ -1,0 +1,75 @@
+import type { ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
+import { useI18n } from '../i18n/I18nProvider'
+import { AppText } from './AppText'
+import { CrossIcon } from './icons'
+import { colors, MIN_TOUCH, radius, space } from './theme'
+
+type Props = {
+  visible: boolean
+  onClose(): void
+  title: string
+  atTop?: boolean // for a popup with a text field: the keyboard covers the bottom
+  children: ReactNode
+}
+
+export function Popup({ visible, onClose, title, atTop = false, children }: Props) {
+  const { t } = useI18n()
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+        <SafeAreaView style={[styles.area, atTop && styles.atTop]}>
+          <View style={styles.panel} accessibilityViewIsModal>
+            <View style={styles.header}>
+              <AppText variant="title" style={styles.title} accessibilityRole="header">
+                {title}
+              </AppText>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('close')}
+                onPress={onClose}
+                style={styles.close}
+              >
+                <CrossIcon size={20} color={colors.onDark} />
+              </Pressable>
+            </View>
+            {children}
+          </View>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
+    </Modal>
+  )
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
+  area: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: space.l,
+  },
+  atTop: { justifyContent: 'flex-start' },
+  panel: {
+    width: '100%',
+    maxWidth: 400,
+    maxHeight: '90%',
+    padding: space.l,
+    gap: space.m,
+    borderRadius: radius.card,
+    backgroundColor: colors.surface,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  title: { flex: 1 },
+  close: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.back,
+  },
+})

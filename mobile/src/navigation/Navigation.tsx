@@ -1,18 +1,32 @@
-import { createStaticNavigation, type StaticParamList } from '@react-navigation/native'
+import {
+  createStaticNavigation,
+  getPathFromState,
+  type StaticParamList,
+} from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
 import { routes } from './routes'
 
 const RootStack = createNativeStackNavigator({
-  initialRouteName: 'Home',
+  initialRouteName: 'Welcome',
   screenOptions: { headerShown: false },
   screens: routes,
 })
 
 const StaticNavigation = createStaticNavigation(RootStack)
 
+// A screen without its own URL shows only its name: its parameters can name the person.
+// The names must differ, or the browser's Back does not follow the screens.
+export const getAddress: typeof getPathFromState = (state, options) => {
+  const { name } = state.routes[state.index ?? state.routes.length - 1]
+  const route = routes[name as keyof typeof routes]
+  return 'linking' in route ? getPathFromState(state, options) : `/${name}`
+}
+
 export function Navigation() {
-  return <StaticNavigation linking={{ enabled: 'auto', prefixes: [] }} />
+  return (
+    <StaticNavigation linking={{ enabled: true, prefixes: [], getPathFromState: getAddress }} />
+  )
 }
 
 type RootStackParamList = StaticParamList<typeof RootStack>

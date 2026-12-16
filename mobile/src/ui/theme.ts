@@ -1,0 +1,36 @@
+export const colors = {
+  sand: '#F4DE9F',
+  surface: '#FFFFFF',
+  text: '#111111',
+  textMuted: '#595959',
+  primary: '#FF9800',
+  onPrimary: '#222222',
+  selected: '#A4D233',
+  selectedBorder: '#4A7D17',
+  onSelected: '#1F3A05',
+  back: '#3F7A17',
+  backText: '#2F5A16',
+  help: '#B5174F',
+  onDark: '#FFFFFF',
+  link: '#1565A0',
+  fieldBorder: '#8C8C8C',
+  divider: '#E6E6E6',
+  cloud: '#1F86B8',
+  cloudPending: '#C46A00',
+  error: '#B3261E',
+  backdrop: 'rgba(20,20,30,0.6)',
+  points: { green: '#A4D233', blue: '#32B8DE', pink: '#DB307A', orange: '#FF9800' },
+} as const
+
+export const fonts = {
+  regular: 'Roboto_400Regular',
+  bold: 'Roboto_700Bold',
+  header: 'Nunito_800ExtraBold',
+} as const
+
+export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const
+
+export const radius = { field: 8, card: 12, bubble: 22, pill: 999 } as const
+
+export const MIN_TOUCH = 44
+export const MAX_CONTENT_WIDTH = 480

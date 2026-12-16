@@ -14,6 +14,8 @@
     "test": "jest"
   },
   "dependencies": {
+    "@expo-google-fonts/nunito": "^0.4.2",
+    "@expo-google-fonts/roboto": "^0.4.3",
     "@expo/metro-runtime": "~58.0.19",
     "@react-navigation/bottom-tabs": "^7.22.1",
     "@react-navigation/native": "^7.5.3",
@@ -24,6 +26,7 @@
     "expo-dev-client": "~58.0.23",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
+    "expo-localization": "~58.0.5",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",

@@ -3,3 +3,5 @@ android
 dist
 ios
 yarn.lock
+
+src/data/*.json

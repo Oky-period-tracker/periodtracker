@@ -1,0 +1,8 @@
+.DS_Store
+node_modules
+.expo
+expo-env.d.ts
+dist
+android
+ios
+.env

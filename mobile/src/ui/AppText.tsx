@@ -4,6 +4,7 @@ import { colors, fonts } from './theme'
 
 type Variant = keyof typeof styles
 
+/** Every text of the app. The variant gives its font, size and colour. */
 export function AppText({
   variant = 'body',
   style,

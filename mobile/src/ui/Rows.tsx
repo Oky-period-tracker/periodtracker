@@ -5,7 +5,7 @@ import { AppText } from './AppText'
 import { SymbolIcon } from './SymbolIcon'
 import { colors, fonts, MIN_TOUCH, radius, space } from './theme'
 
-// A white card with rows to press
+/** A white card with rows to press */
 export function RowGroup({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <View style={styles.group}>
@@ -22,12 +22,15 @@ export function RowGroup({ title, children }: { title?: string; children: ReactN
 type PressableRowProps = {
   label: string
   detail?: string
-  isExpanded?: boolean // for a row that opens something below it
-  hasLine?: boolean // between this row and the one above
+  /** For a row that opens something below it */
+  isExpanded?: boolean
+  /** Between this row and the one above */
+  hasLine?: boolean
   onPress(): void
   children: ReactNode
 }
 
+/** A row that reacts to a press, with any content. */
 export function PressableRow({
   label,
   detail,
@@ -54,7 +57,7 @@ type LinkRowProps = Omit<PressableRowProps, 'children' | 'isExpanded'> & {
   isDanger?: boolean
 }
 
-// A row that leads somewhere
+/** A row that leads somewhere */
 export function LinkRow({ icon, isDanger = false, ...row }: LinkRowProps) {
   return (
     <PressableRow {...row}>

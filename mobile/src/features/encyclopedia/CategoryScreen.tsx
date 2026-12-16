@@ -12,6 +12,7 @@ import { useReturnWhenGone } from './useReturnWhenGone'
 
 type Props = StaticScreenProps<{ categoryId: string }>
 
+/** The topics of a category. */
 export function CategoryScreen({ route }: Props) {
   const navigation = useNavigation<NavigationProp<EncyclopediaParams>>()
   const category = useEncyclopedia()?.categories.find(({ id }) => id === route.params.categoryId)

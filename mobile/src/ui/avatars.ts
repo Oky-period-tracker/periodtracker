@@ -1,6 +1,6 @@
 import type { AvatarId } from '../core/accounts/types'
 
-// Neutral placeholders: the real characters are not public, so they cannot be in this repository
+/** Neutral placeholders: the real characters are not public, so they cannot be in this repository */
 export const avatars: { id: AvatarId; name: string; color: string }[] = [
   { id: 'ari', name: 'Ari', color: '#C2185B' },
   { id: 'nur', name: 'Nur', color: '#2E7D32' },

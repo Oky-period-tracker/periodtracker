@@ -7,11 +7,12 @@ import { articlesForAge, toCategories } from '../../core/articles/articles'
 import type { Article, Category } from '../../core/articles/types'
 import { useArticles } from './ArticlesContext'
 
-// What this person may read. Undefined until there are articles.
+/** What this person may read. Undefined until there are articles. */
 type Encyclopedia = { articles: Article[]; categories: Category[] } | undefined
 
 const EncyclopediaContext = createContext<Encyclopedia>(undefined)
 
+/** Applies the age limit for all screens of the encyclopedia. */
 export function EncyclopediaProvider({ children }: { children: ReactNode }) {
   const { articles } = useArticles()
   const age = useAge()
@@ -26,8 +27,10 @@ export function EncyclopediaProvider({ children }: { children: ReactNode }) {
   )
 }
 
+/** The articles this person may read. Undefined until there are articles. */
 export const useEncyclopedia = () => useContext(EncyclopediaContext)
 
+/** Undefined while the age is not known, or when it cannot be read. */
 function useAge(): number | undefined {
   const accounts = useAccounts()
   const profile = useProfile()

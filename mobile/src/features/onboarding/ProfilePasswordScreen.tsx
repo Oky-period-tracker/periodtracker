@@ -11,6 +11,7 @@ import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SpeechBubble } from '../../ui/SpeechBubble'
 import { useLogIn } from './useLogIn'
 
+/** Asks for the password of the profile chosen in "Who's using Oky?". */
 export function ProfilePasswordScreen({ route }: StaticScreenProps<{ profile: Profile }>) {
   const { profile } = route.params
   const { t } = useI18n()

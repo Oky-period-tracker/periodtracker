@@ -11,11 +11,14 @@ type Props = {
   visible: boolean
   onClose(): void
   title: string
-  atTop?: boolean // for a popup with a text field: the keyboard covers the bottom
-  scrolls?: boolean // false when the content is a list, which scrolls by itself
+  /** For a popup with a text field: the keyboard covers the bottom */
+  atTop?: boolean
+  /** False when the content is a list, which scrolls by itself */
+  scrolls?: boolean
   children: ReactNode
 }
 
+/** A window over the screen, with a title and a button to close it. */
 export function Popup({ visible, onClose, title, atTop = false, scrolls = true, children }: Props) {
   const { t } = useI18n()
 

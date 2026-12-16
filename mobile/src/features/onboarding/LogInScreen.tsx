@@ -15,6 +15,7 @@ import { SpeechBubble } from '../../ui/SpeechBubble'
 import { TextField } from '../../ui/TextField'
 import { useLogIn } from './useLogIn'
 
+/** Logs in with a nickname, for a profile that is not on this phone. */
 export function LogInScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

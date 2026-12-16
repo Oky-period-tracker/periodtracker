@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import { ThemePicker } from '../profile/ThemePicker'
 import { SaveScreen } from './SaveScreen'
 
+/** Changes the background. The choice is shown at once, and kept only when saved. */
 export function MyBackgroundScreen() {
   const { t } = useI18n()
   const profile = useProfile()

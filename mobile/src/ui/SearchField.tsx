@@ -13,6 +13,7 @@ type Props = {
   onChangeText(value: string): void
 }
 
+/** A rounded field to search, with a button to clear it. */
 export function SearchField({ label, placeholder, value, onChangeText }: Props) {
   const { t } = useI18n()
   const [isFocused, setIsFocused] = useState(false)

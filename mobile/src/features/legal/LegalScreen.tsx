@@ -10,6 +10,7 @@ import legal from './legal.json'
 
 type Props = StaticScreenProps<{ document: 'terms' | 'privacy' }>
 
+/** The terms and conditions, or the privacy policy. */
 export function LegalScreen({ route }: Props) {
   const { t, language } = useI18n()
   const navigation = useNavigation()

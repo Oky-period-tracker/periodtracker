@@ -13,7 +13,8 @@ import type { Article, ArticleService } from '../../core/articles/types'
 import { type Language, useI18n } from '../../i18n/I18nProvider'
 
 type Articles = {
-  articles?: Article[] // in the language of the app. Undefined until there are some.
+  /** In the language of the app. Undefined until there are some. */
+  articles?: Article[]
   hasFailed: boolean
   refresh(): void
   refreshIfOld(): void
@@ -25,7 +26,7 @@ const CHECK_AGAIN_AFTER = 60 * 60 * 1000
 
 const ArticlesContext = createContext<Articles | null>(null)
 
-// Around the whole app: the articles are downloaded as soon as it opens, to be read offline later
+/** Around the whole app: the articles are downloaded as soon as it opens, to be read offline later */
 export function ArticlesProvider({
   service,
   children,
@@ -80,6 +81,7 @@ export function ArticlesProvider({
   return <ArticlesContext.Provider value={value}>{children}</ArticlesContext.Provider>
 }
 
+/** All articles, for any age. The screens use useEncyclopedia(), which applies the age limit. */
 export function useArticles(): Articles {
   const articles = useContext(ArticlesContext)
   if (!articles) {

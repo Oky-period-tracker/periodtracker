@@ -4,6 +4,7 @@ import { AppText } from '../../ui/AppText'
 import { Button } from '../../ui/Button'
 import { Popup } from '../../ui/Popup'
 
+/** Asks before logging out. The profile stays on the phone. */
 export function LogOutPopup({ onClose }: { onClose(): void }) {
   const { t } = useI18n()
   const leave = useLeave()

@@ -27,6 +27,10 @@ type Props = {
   children: ReactNode
 }
 
+/**
+ * What all screens share: the background, the title, Back, Help, and content that scrolls
+ * above the keyboard.
+ */
 export function ScreenLayout({ theme, title, onBack, footer, children }: Props) {
   const { t } = useI18n()
   const layout = useContext(LayoutContext)

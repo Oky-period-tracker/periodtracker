@@ -12,6 +12,7 @@ import { OkyFace } from '../../ui/OkyFace'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { space } from '../../ui/theme'
 
+/** The first screen of the app. */
 export function WelcomeScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/I18nProvider'
 import { ScreenLayout } from '../ui/ScreenLayout'
 import { SpeechBubble } from '../ui/SpeechBubble'
 
-// Until this section exists
+/** Until this section exists */
 export function FeedPlaceholderScreen() {
   const { t } = useI18n()
   const { name, avatar } = useProfile()

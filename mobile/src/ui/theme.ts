@@ -1,3 +1,4 @@
+/** Texts must stay readable on their background: check the contrast before changing a colour. */
 export const colors = {
   sand: '#F4DE9F',
   surface: '#FFFFFF',
@@ -38,15 +39,20 @@ export const colors = {
   points: { green: '#A4D233', blue: '#32B8DE', pink: '#DB307A', orange: '#FF9800' },
 } as const
 
+/** The names under which App.tsx loads the fonts. */
 export const fonts = {
   regular: 'Roboto_400Regular',
   bold: 'Roboto_700Bold',
   header: 'Nunito_800ExtraBold',
 } as const
 
+/** Distances, in points. */
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const
 
+/** Rounded corners, in points. */
 export const radius = { field: 8, card: 12, bubble: 22, pill: 999 } as const
 
+/** Smallest height of anything to press, so a thumb can reach it. */
 export const MIN_TOUCH = 44
+/** Keeps the content narrow enough to read on a tablet or a computer. */
 export const MAX_CONTENT_WIDTH = 480

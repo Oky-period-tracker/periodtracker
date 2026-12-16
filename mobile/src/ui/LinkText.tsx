@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native'
 import { AppText } from './AppText'
 import { colors, MIN_TOUCH } from './theme'
 
+/** A link on a line of its own. */
 export function LinkText({ label, onPress }: { label: string; onPress(): void }) {
   return (
     <Pressable

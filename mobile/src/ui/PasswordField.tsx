@@ -6,6 +6,7 @@ import { AppText } from './AppText'
 import { TextField, type TextFieldProps } from './TextField'
 import { colors, MIN_TOUCH, space } from './theme'
 
+/** A text field that hides what is typed, with a button to show it. */
 export function PasswordField(props: TextFieldProps) {
   const { t } = useI18n()
   const [isVisible, setIsVisible] = useState(false)

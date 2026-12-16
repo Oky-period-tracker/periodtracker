@@ -8,6 +8,7 @@ import { colors, radius, space } from './theme'
 
 type Props = { title?: string; text: string; speaker?: AvatarId }
 
+/** Words said by a friend, or by Oky without a speaker. */
 export function SpeechBubble({ title, text, speaker }: Props) {
   return (
     <View style={styles.row}>

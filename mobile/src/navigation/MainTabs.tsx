@@ -29,6 +29,7 @@ const EncyclopediaStack = createNativeStackNavigator({
   },
 })
 
+/** The screens of the encyclopedia, to type useNavigation() inside it. */
 export type EncyclopediaParams = StaticParamList<typeof EncyclopediaStack>
 
 const SettingsStack = createNativeStackNavigator({
@@ -42,8 +43,10 @@ const SettingsStack = createNativeStackNavigator({
   },
 })
 
+/** The screens of the settings, to type useNavigation() inside them. */
 export type SettingsParams = StaticParamList<typeof SettingsStack>
 
+/** The app once logged in: four sections, with the tab bar always visible. */
 export const MainTabs = createBottomTabNavigator({
   screenOptions: { headerShown: false },
   tabBar: (props) => <TabBar {...props} />,
@@ -60,8 +63,10 @@ type LayoutProps = {
   navigation: Pick<NavigationProp<ParamListBase>, 'dispatch'>
 }
 
-// Nothing inside the tabs is rendered when nobody is logged in.
-// The browser's Back can still lead here after logging out: it then shows the first screen.
+/**
+ * Nothing inside the tabs is rendered when nobody is logged in.
+ * The browser's Back can still lead here after logging out: it then shows the first screen.
+ */
 function MainLayout({ children, navigation }: LayoutProps) {
   const { profile } = useSession()
   const theme = profile?.theme
@@ -76,7 +81,7 @@ function MainLayout({ children, navigation }: LayoutProps) {
   return layout && <LayoutContext.Provider value={layout}>{children}</LayoutContext.Provider>
 }
 
-// React Navigation calls this as a function, so the hooks need a component of their own
+/** React Navigation calls this as a function, so the hooks need a component of their own */
 export const mainLayout = ({ children, navigation }: LayoutProps) => (
   <MainLayout navigation={navigation}>{children}</MainLayout>
 )

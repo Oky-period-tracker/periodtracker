@@ -18,10 +18,12 @@ type Props = {
   text: string
   speaker?: AvatarId
   theme?: ThemeId
-  changes?: ProfileChanges // undefined when there is nothing to save
+  /** Undefined when there is nothing to save */
+  changes?: ProfileChanges
   children: ReactNode
 }
 
+/** A settings screen with a Save button. It stays open, and cannot be changed, while saving. */
 export function SaveScreen({ title, text, speaker, theme, changes, children }: Props) {
   const { t } = useI18n()
   const navigation = useNavigation()

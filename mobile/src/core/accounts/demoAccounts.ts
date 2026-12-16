@@ -10,7 +10,7 @@ const details: Details = {
   gender: 'Female',
 }
 
-// Profiles to review the returning screens in development. Their password is "oky".
+/** Profiles to review the returning screens in development. Their password is "oky". */
 export const demoAccounts: StoredAccount[] = [
   {
     profile: { id: 'demo-1', name: 'Ari', avatar: 'ari', theme: 'hills', savedOnline: true },

@@ -3,15 +3,17 @@ import { createContext, type ReactNode, useContext, useMemo, useState } from 're
 import type { Profile } from './types'
 
 type Session = {
-  profile: Profile | null // null when nobody is logged in
+  /** Null when nobody is logged in */
+  profile: Profile | null
   open(profile: Profile): void
-  // A slow save can end after logging out: it must not open that profile again
+  /** A slow save can end after logging out: it must not open that profile again */
   update(profile: Profile): void
   close(): void
 }
 
 const SessionContext = createContext<Session | null>(null)
 
+/** Keeps who is logged in. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
 
@@ -27,6 +29,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>
 }
 
+/** Who is logged in, and how to change it. Inside the tabs, useProfile() is simpler. */
 export function useSession(): Session {
   const session = useContext(SessionContext)
   if (!session) {
@@ -35,7 +38,11 @@ export function useSession(): Session {
   return session
 }
 
-// For the screens inside the tabs, which are only rendered when somebody is logged in
+/**
+ * The person who is logged in. For the screens inside the tabs, which are only rendered then.
+ *
+ * @throws When nobody is logged in.
+ */
 export function useProfile(): Profile {
   const { profile } = useSession()
   if (!profile) {

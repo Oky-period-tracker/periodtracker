@@ -9,6 +9,7 @@ import { Tile, TileGrid } from './Tile'
 
 type Props = { value?: AvatarId; onChange(avatar: AvatarId): void }
 
+/** The friends to choose from, for the sign-up and for "My friend". */
 export function AvatarPicker({ value, onChange }: Props) {
   const { t } = useI18n()
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false)

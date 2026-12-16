@@ -12,9 +12,10 @@ import { ArticleText } from './ArticleText'
 import { useEncyclopedia } from './EncyclopediaContext'
 import { useReturnWhenGone } from './useReturnWhenGone'
 
-// With an article, found by searching, it is open and comes first
+/** With an article, found by searching, it is open and comes first */
 type Props = StaticScreenProps<{ topicId: string; articleId?: string }>
 
+/** The questions of a topic. Each opens its answer in place. */
 export function TopicScreen({ route }: Props) {
   const navigation = useNavigation()
   const { topicId, articleId } = route.params
@@ -42,6 +43,7 @@ export function TopicScreen({ route }: Props) {
   )
 }
 
+/** A question. Pressing it shows or hides the answer. */
 function Answer({ article, startsOpen }: { article: Article; startsOpen: boolean }) {
   const [isOpen, setIsOpen] = useState(startsOpen)
 

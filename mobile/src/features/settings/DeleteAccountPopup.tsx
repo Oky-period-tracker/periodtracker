@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button'
 import { PasswordField } from '../../ui/PasswordField'
 import { Popup } from '../../ui/Popup'
 
-// Asks for the password: on a shared phone, someone else could press the button
+/** Asks for the password: on a shared phone, someone else could press the button */
 export function DeleteAccountPopup({ onClose }: { onClose(): void }) {
   const { t } = useI18n()
   const accounts = useAccounts()

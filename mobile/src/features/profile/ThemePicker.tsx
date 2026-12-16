@@ -6,6 +6,7 @@ import { type TextKey, useI18n } from '../../i18n/I18nProvider'
 import { backgrounds } from '../../ui/Background'
 import { Tile, TileGrid } from './Tile'
 
+/** The text that names each background. */
 export const themeNames: Record<ThemeId, TextKey> = {
   village: 'themeVillage',
   hills: 'themeHills',
@@ -15,6 +16,7 @@ export const themeNames: Record<ThemeId, TextKey> = {
 
 type Props = { value?: ThemeId; onChange(theme: ThemeId): void }
 
+/** The backgrounds to choose from, for the sign-up and for "My background". */
 export function ThemePicker({ value, onChange }: Props) {
   const { t } = useI18n()
 

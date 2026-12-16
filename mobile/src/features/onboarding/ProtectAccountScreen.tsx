@@ -26,6 +26,7 @@ const questions: { value: SecretQuestion; name: TextKey }[] = [
   { value: 'secret_word', name: 'secretWord' },
 ]
 
+/** Sign-up, last step: password and secret question. Creates the account. */
 export function ProtectAccountScreen() {
   const { t } = useI18n()
   const accounts = useAccounts()
@@ -113,7 +114,7 @@ export function ProtectAccountScreen() {
   )
 }
 
-// undefined when an answer is missing
+/** Undefined when an answer is missing */
 function toSignUpInput(draft: ReturnType<typeof useSignUp>['draft']): SignUpInput | undefined {
   const { name, avatar, theme, age, country, province, location, gender } = draft
   const { password, secretQuestion } = draft

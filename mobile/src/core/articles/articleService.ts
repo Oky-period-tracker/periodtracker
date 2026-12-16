@@ -23,12 +23,20 @@ type Options = {
 
 type Saved = { etag: string | null; articles: Article[] }
 
-// To change when the shape of an article changes: the articles are then downloaded again
+/** To change when the shape of an article changes: the articles are then downloaded again */
 const VERSION = 1
 
-// Long enough for a slow connection
+/** Long enough for a slow connection */
 const TIMEOUT = 60 * 1000
 
+/**
+ * Downloads the articles from the CMS and saves them on the phone.
+ *
+ * @param options.url Address of the CMS, without a slash at the end.
+ * @param options.storage Where the articles are saved. AsyncStorage in the app.
+ * @param options.request `fetch` in the app.
+ * @param options.timeout Milliseconds before a download is given up.
+ */
 export function createArticleService({
   url,
   storage,

@@ -14,6 +14,7 @@ import { Navigation } from './navigation/Navigation'
 
 type Props = { accounts: AccountService; articles: ArticleService }
 
+/** The whole app around its services. The tests render it with services of their own. */
 export function AppRoot({ accounts, articles }: Props) {
   return (
     <GestureHandlerRootView style={styles.root}>

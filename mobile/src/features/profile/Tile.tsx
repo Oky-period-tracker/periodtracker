@@ -7,13 +7,15 @@ import { colors, radius, space } from '../../ui/theme'
 
 type Props = {
   label: string
-  selected?: boolean // without it, the tile is a button and not a choice
+  /** Without it, the tile is a button and not a choice */
+  selected?: boolean
   onPress(): void
   width: '31%' | '48%'
   height: number
   children: ReactNode
 }
 
+/** A large choice with a picture and its name. */
 export function Tile({ label, selected, onPress, width, height, children }: Props) {
   return (
     <Pressable
@@ -36,6 +38,7 @@ export function Tile({ label, selected, onPress, width, height, children }: Prop
   )
 }
 
+/** Lays out the tiles in rows. */
 export function TileGrid({ children }: { children: ReactNode }) {
   return (
     <View accessibilityRole="radiogroup" style={styles.grid}>

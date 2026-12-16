@@ -19,9 +19,11 @@ type Props<T extends string> = {
   options: Option<T>[]
   onChange(value: T): void
   searchable?: boolean
-  alwaysShown?: T // the option that any search keeps, such as "Other"
+  /** The option that any search keeps, such as "Other" */
+  alwaysShown?: T
 }
 
+/** A field that opens a list to choose from, with a search for long lists. */
 export function SelectField<T extends string>({
   label,
   placeholder,

@@ -24,10 +24,12 @@ const shapes = {
   search: 'M17.5 11a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0M16 16l4.5 4.5',
 } as const
 
+/** The icons of SymbolIcon. */
 export type SymbolName = keyof typeof shapes
 
 type Props = { name: SymbolName; size: number; color: string; strokeWidth?: number }
 
+/** The line icons of the tabs and the rows. */
 export function SymbolIcon({ name, size, color, strokeWidth = 2.2 }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

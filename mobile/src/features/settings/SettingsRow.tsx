@@ -13,6 +13,7 @@ type Props = {
   onPress(): void
 }
 
+/** A line of the settings, with its round icon. */
 export function SettingsRow({ icon, color, ...row }: Props) {
   return (
     <LinkRow

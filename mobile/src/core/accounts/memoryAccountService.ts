@@ -1,9 +1,10 @@
 import { normaliseName, normalisePassword } from './rules'
 import type { AccountService, Details, Profile } from './types'
 
+/** An account as it is kept on the phone. */
 export type StoredAccount = { profile: Profile; details: Details; password: string }
 
-// Temporary: accounts are lost when the app closes. The real storage and API replace this.
+/** Temporary: accounts are lost when the app closes. The real storage and API replace this. */
 export function createMemoryAccountService(seed: StoredAccount[] = []): AccountService {
   let stored = seed.map((account) => ({
     ...account,

@@ -7,6 +7,7 @@ import { AboutYouFields, isComplete, useNameCheck } from '../profile/AboutYouFie
 import { useSignUp } from './SignUpContext'
 import { StepButtons } from './StepButtons'
 
+/** Sign-up, step 3: nickname, age and place. */
 export function AboutYouScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

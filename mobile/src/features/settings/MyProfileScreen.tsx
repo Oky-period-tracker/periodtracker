@@ -13,6 +13,7 @@ import { ScreenLayout } from '../../ui/ScreenLayout'
 import { type AboutYou, AboutYouFields, isComplete, useNameCheck } from '../profile/AboutYouFields'
 import { SaveScreen } from './SaveScreen'
 
+/** Changes the answers of "Tell us about you". Reads them first. */
 export function MyProfileScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()
@@ -47,6 +48,7 @@ export function MyProfileScreen() {
   )
 }
 
+/** The form, once the current answers are known. */
 function ProfileForm({ details }: { details: Details }) {
   const { t } = useI18n()
   const { id, name } = useProfile()
@@ -74,7 +76,7 @@ function ProfileForm({ details }: { details: Details }) {
   )
 }
 
-// Only what is different, so the exact date of birth is kept unless the age was changed
+/** Only what is different, so the exact date of birth is kept unless the age was changed */
 function getChanges(current: AboutYou, values: AboutYou): ProfileChanges | undefined {
   const { age, name, ...details } = values
   const changes: ProfileChanges = {}

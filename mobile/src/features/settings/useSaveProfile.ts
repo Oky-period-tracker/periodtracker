@@ -8,7 +8,7 @@ import type { ProfileChanges } from '../../core/accounts/types'
 
 type Status = 'editing' | 'saving' | 'saved' | 'failed'
 
-// Saves the changes, then returns to the settings. When it fails, the screen keeps the answers.
+/** Saves the changes, then returns to the settings. When it fails, the screen keeps the answers. */
 export function useSaveProfile() {
   const accounts = useAccounts()
   const navigation = useNavigation()

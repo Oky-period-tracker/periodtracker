@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 
 import { colors, radius, space } from './theme'
 
+/** A white box with rounded corners. */
 export function Card({ children }: { children: ReactNode }) {
   return <View style={styles.card}>{children}</View>
 }

@@ -7,6 +7,7 @@ import { ChoiceButton } from './ChoiceButton'
 import { Popup } from './Popup'
 import { space } from './theme'
 
+/** Changes the language of the app. */
 export function LanguagePopup({ onClose }: { onClose(): void }) {
   const { t, language, setLanguage } = useI18n()
   const [selected, setSelected] = useState<Language>(language)

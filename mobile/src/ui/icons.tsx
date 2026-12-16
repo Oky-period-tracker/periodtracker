@@ -6,6 +6,7 @@ type IconProps = { size?: number; color?: string }
 
 const CLOUD = 'M7 19h10.5a4.5 4.5 0 00.4-8.98A6.5 6.5 0 005.6 9.3 4.9 4.9 0 007 19z'
 
+/** An icon made of one thick line. */
 function LineIcon({ size = 24, color = colors.text, d }: IconProps & { d: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -14,14 +15,20 @@ function LineIcon({ size = 24, color = colors.text, d }: IconProps & { d: string
   )
 }
 
+/** Back. */
 export const ArrowLeftIcon = (props: IconProps) => (
   <LineIcon {...props} d="M19 12H6M11 6L5 12l6 6" />
 )
+/** Something opens below. */
 export const ChevronDownIcon = (props: IconProps) => <LineIcon {...props} d="M6 9l6 6 6-6" />
+/** Chosen, or done. */
 export const CheckIcon = (props: IconProps) => <LineIcon {...props} d="M5 12.5l4.5 4.5L19 7.5" />
+/** Close, or clear. */
 export const CrossIcon = (props: IconProps) => <LineIcon {...props} d="M6 6l12 12M18 6L6 18" />
+/** Add. */
 export const PlusIcon = (props: IconProps) => <LineIcon {...props} d="M12 5v14M5 12h14" />
 
+/** A hand that holds a heart. */
 export function HelpIcon({ size = 24, color = colors.onDark }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -37,6 +44,7 @@ export function HelpIcon({ size = 24, color = colors.onDark }: IconProps) {
   )
 }
 
+/** Whether a profile is saved online, or only on this phone. */
 export function CloudIcon({ size = 22, savedOnline }: { size?: number; savedOnline: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -55,6 +63,7 @@ export function CloudIcon({ size = 22, savedOnline }: { size?: number; savedOnli
   )
 }
 
+/** Safe: nothing was lost. */
 export function LockIcon({ size = 18, color = colors.onDark }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -64,6 +73,7 @@ export function LockIcon({ size = 18, color = colors.onDark }: IconProps) {
   )
 }
 
+/** For "City or town". */
 export function CityIcon() {
   return (
     <Svg width={64} height={40} viewBox="0 0 64 40" fill="none">
@@ -94,6 +104,7 @@ export function CityIcon() {
   )
 }
 
+/** For "Village". */
 export function VillageIcon() {
   return (
     <Svg width={64} height={40} viewBox="0 0 64 40" fill="none">

@@ -23,6 +23,7 @@ import { SettingsRow } from './SettingsRow'
 
 type OpenPopup = 'language' | 'logOut' | 'delete' | 'share' | 'comingSoon'
 
+/** The first page of the settings. */
 export function SettingsScreen() {
   const { t, language } = useI18n()
   const navigation = useNavigation<NavigationProp<SettingsParams>>()

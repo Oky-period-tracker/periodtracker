@@ -7,6 +7,7 @@ import { ThemePicker } from '../profile/ThemePicker'
 import { useSignUp } from './SignUpContext'
 import { StepButtons } from './StepButtons'
 
+/** Sign-up, step 2. The chosen background is shown at once. */
 export function ChooseThemeScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

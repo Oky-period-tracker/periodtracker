@@ -6,6 +6,7 @@ import { colors, MIN_TOUCH, radius, space } from './theme'
 
 type Props = { label: string; hint?: string; error?: string; children: ReactNode }
 
+/** A question of a form: its label, the field, then a hint or an error. */
 export function Field({ label, hint, error, children }: Props) {
   return (
     <View style={styles.field}>
@@ -23,6 +24,7 @@ export function Field({ label, hint, error, children }: Props) {
 
 const styles = StyleSheet.create({ field: { gap: space.s } })
 
+/** The border shared by all fields. */
 export const fieldBox = StyleSheet.create({
   box: {
     minHeight: MIN_TOUCH,

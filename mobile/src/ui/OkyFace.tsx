@@ -2,7 +2,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 
 import { colors } from './theme'
 
-// Placeholder for the Oky logo
+/** Placeholder for the Oky logo */
 export function OkyFace({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">

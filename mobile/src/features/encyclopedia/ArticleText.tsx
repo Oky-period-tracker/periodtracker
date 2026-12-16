@@ -6,6 +6,7 @@ import { splitText } from '../../core/articles/articles'
 import { AppText } from '../../ui/AppText'
 import { colors, radius } from '../../ui/theme'
 
+/** The text of an article, with its links and pictures. */
 export function ArticleText({ text }: { text: string }) {
   return splitText(text).map(({ type, value }, index) => {
     if (type === 'image') {
@@ -31,6 +32,7 @@ export function ArticleText({ text }: { text: string }) {
   })
 }
 
+/** A picture as wide as the card. Its height is known once it is loaded. */
 function Picture({ url }: { url: string }) {
   const [aspectRatio, setAspectRatio] = useState(16 / 9)
 

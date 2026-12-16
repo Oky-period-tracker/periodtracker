@@ -9,6 +9,7 @@ type Props = {
   onContinue(): void | Promise<void>
 }
 
+/** "Go back" and "Continue", at the bottom of each step of the sign-up. */
 export function StepButtons({ canContinue, canGoBack = true, onContinue }: Props) {
   const { t } = useI18n()
   const navigation = useNavigation()

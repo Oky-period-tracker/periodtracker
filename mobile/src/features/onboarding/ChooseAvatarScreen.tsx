@@ -7,6 +7,7 @@ import { AvatarPicker } from '../profile/AvatarPicker'
 import { useSignUp } from './SignUpContext'
 import { StepButtons } from './StepButtons'
 
+/** Sign-up, step 1. */
 export function ChooseAvatarScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

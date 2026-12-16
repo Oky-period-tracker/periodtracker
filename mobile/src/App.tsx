@@ -14,7 +14,7 @@ import { CMS_URL } from './config'
 
 void SplashScreen.preventAutoHideAsync()
 
-// EXPO_PUBLIC_DEMO_PROFILES=1 starts with profiles already on the phone, in development only
+/** EXPO_PUBLIC_DEMO_PROFILES=1 starts with profiles already on the phone, in development only */
 const hasDemoProfiles = __DEV__ && process.env.EXPO_PUBLIC_DEMO_PROFILES === '1'
 
 const articles = createArticleService({
@@ -23,6 +23,10 @@ const articles = createArticleService({
   request: (url, options) => fetch(url, options),
 })
 
+/**
+ * Starts the app: loads the fonts, then connects the screens to the accounts and the
+ * articles.
+ */
 export function App() {
   const [accounts] = useState(() => createMemoryAccountService(hasDemoProfiles ? demoAccounts : []))
   const [fontsLoaded, fontsError] = useFonts({

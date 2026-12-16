@@ -4,6 +4,11 @@ import { useAccounts } from '../../core/accounts/AccountServiceContext'
 import type { TextKey } from '../../i18n/I18nProvider'
 import { useOpenFeed } from './useOpenFeed'
 
+/**
+ * Logs in and opens the Feed.
+ *
+ * @param wrongCredentials The text to show when the nickname or the password is wrong.
+ */
 export function useLogIn(wrongCredentials: TextKey) {
   const accounts = useAccounts()
   const openFeed = useOpenFeed()

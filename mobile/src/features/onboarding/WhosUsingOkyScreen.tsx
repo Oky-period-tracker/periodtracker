@@ -16,6 +16,7 @@ import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SpeechBubble } from '../../ui/SpeechBubble'
 import { colors, radius, space } from '../../ui/theme'
 
+/** The profiles on this phone. People often share one. */
 export function WhosUsingOkyScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

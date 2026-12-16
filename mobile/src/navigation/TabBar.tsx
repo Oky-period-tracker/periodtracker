@@ -14,6 +14,7 @@ const tabs: Record<string, { label: TextKey; icon: SymbolName }> = {
   Settings: { label: 'tabSettings', icon: 'gear' },
 }
 
+/** The bar at the bottom, with the four sections of the app. */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { t } = useI18n()
 

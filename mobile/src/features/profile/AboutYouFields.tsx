@@ -14,6 +14,7 @@ import { SelectField } from '../../ui/SelectField'
 import { TextField } from '../../ui/TextField'
 import { space } from '../../ui/theme'
 
+/** The answers so far. Any of them can still be missing. */
 export type AboutYou = {
   name?: string
   age?: number
@@ -43,6 +44,7 @@ type Props = {
   onChange(values: AboutYou): void
 }
 
+/** The questions of "Tell us about you", for the sign-up and for "My profile". */
 export function AboutYouFields({ values, nameCheck, onChange }: Props) {
   const { t, language } = useI18n()
   const { name = '', age, country, province, location, gender } = values
@@ -124,12 +126,13 @@ export function AboutYouFields({ values, nameCheck, onChange }: Props) {
   )
 }
 
+/** Whether every question has a valid answer. */
 export const isComplete = ({ age, province, location, gender }: AboutYou, nameCheck: NameCheck) =>
   nameCheck.isAvailable && !!age && !!province && !!location && !!gender
 
 type NameCheck = { isTooShort: boolean; isTaken: boolean; isAvailable: boolean }
 
-// Give the id of the profile that already has this name, if any
+/** Give the id of the profile that already has this name, if any */
 export function useNameCheck(name: string = '', ownId?: string): NameCheck {
   const isTooShort = name.trim().length < MIN_NAME_LENGTH
   const isFree = useIsNameFree(name, ownId)
@@ -140,7 +143,7 @@ export function useNameCheck(name: string = '', ownId?: string): NameCheck {
   }
 }
 
-// undefined while the answer for the current name is not known yet
+/** Undefined while the answer for the current name is not known yet */
 function useIsNameFree(name: string, ownId?: string): boolean | undefined {
   const accounts = useAccounts()
   const [checked, setChecked] = useState<{ name: string; isAvailable: boolean }>()

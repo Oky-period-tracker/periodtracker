@@ -18,6 +18,10 @@ type Props = {
   disabled?: boolean
 }
 
+/**
+ * The main button of the app. When `onPress` returns a promise, it shows that it is busy,
+ * and ignores other presses until the promise ends.
+ */
 export function Button({ label, onPress, variant = 'primary', disabled = false }: Props) {
   // A double tap must not create two accounts
   const isRunning = useRef(false)

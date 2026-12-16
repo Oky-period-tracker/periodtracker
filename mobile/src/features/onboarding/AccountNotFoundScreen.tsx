@@ -10,6 +10,7 @@ import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SpeechBubble } from '../../ui/SpeechBubble'
 import { colors, radius, space } from '../../ui/theme'
 
+/** For somebody who comes back on a phone without any profile. */
 export function AccountNotFoundScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()

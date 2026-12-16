@@ -6,6 +6,7 @@ import { colors, MIN_TOUCH, radius, space } from './theme'
 
 type Props = { label: string; selected: boolean; onPress(): void; icon?: ReactNode }
 
+/** One of a few choices, for example "Village". */
 export function ChoiceButton({ label, selected, onPress, icon }: Props) {
   return (
     <Pressable

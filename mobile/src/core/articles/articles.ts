@@ -1,7 +1,11 @@
 import { simplify } from '../text'
 import type { Article, Category } from './types'
 
-// Reads the answer of the CMS, where a topic is called a subcategory
+/**
+ * Reads the answer of the CMS, where a topic is called a subcategory. Leaves out broken articles.
+ *
+ * @throws When not a single article can be read.
+ */
 export function parseArticles(response: unknown): Article[] {
   const articles = Array.isArray(response) ? response.flatMap(parseArticle) : []
   if (articles.length === 0) {
@@ -10,7 +14,7 @@ export function parseArticles(response: unknown): Article[] {
   return articles
 }
 
-// An empty list when the article cannot be used
+/** An empty list when the article cannot be used */
 function parseArticle(item: Record<string, unknown> | null): Article[] {
   const { id, article_heading, article_text, cat_id, category_title, subcat_id } = item ?? {}
   const { subcategory_title, primary_emoji, ageRestrictionLevel } = item ?? {}
@@ -42,7 +46,7 @@ function parseArticle(item: Record<string, unknown> | null): Article[] {
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
 
-// Some French articles have an accent as apostrophe, and spaces where a line must not break
+/** Some French articles have an accent as apostrophe, and spaces where a line must not break */
 const tidy = (text: string) =>
   text
     .trim()
@@ -50,11 +54,11 @@ const tidy = (text: string) =>
     .replace(/ ([?!:;»])/g, '\u00a0$1')
     .replace(/« /g, '«\u00a0')
 
-// When the age is not known, only the articles for everybody
+/** When the age is not known, only the articles for everybody */
 export const articlesForAge = (articles: Article[], age: number = 0) =>
   articles.filter(({ minimumAge }) => minimumAge <= age)
 
-// Keeps the order of the CMS
+/** Keeps the order of the CMS */
 export function toCategories(articles: Article[]): Category[] {
   const categories = new Map<string, Category>()
   for (const article of articles) {
@@ -71,7 +75,7 @@ export function toCategories(articles: Article[]): Category[] {
   return [...categories.values()]
 }
 
-// The articles with every word of the search. Those with all of them in the title come first.
+/** The articles with every word of the search. Those with all of them in the title come first. */
 export function searchArticles(articles: Article[], query: string): Article[] {
   const words = simplify(query).split(/\s+/)
   const hasWords = (text: string) => {
@@ -89,9 +93,10 @@ export function searchArticles(articles: Article[], query: string): Article[] {
   return [...inTitle, ...elsewhere]
 }
 
+/** A piece of an article: text, the address of a link, or the address of a picture. */
 export type TextPart = { type: 'text' | 'link' | 'image'; value: string }
 
-// The CMS writes links and pictures as link::https://… and image::https://…
+/** The CMS writes links and pictures as link::https://… and image::https://… */
 export const splitText = (text: string): TextPart[] =>
   text
     .split(/((?:link|image)::https?:\/\/\S+)/)

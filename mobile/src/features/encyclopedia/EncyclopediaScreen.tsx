@@ -21,6 +21,7 @@ import { useEncyclopedia } from './EncyclopediaContext'
 const MIN_SEARCH_LENGTH = 2
 const MAX_RESULTS = 30
 
+/** The first page of the encyclopedia: the categories, or the results of a search. */
 export function EncyclopediaScreen() {
   const { t } = useI18n()
   const { avatar } = useProfile()
@@ -55,6 +56,7 @@ export function EncyclopediaScreen() {
   )
 }
 
+/** One line per category. */
 function Categories({ categories }: { categories: Category[] }) {
   const navigation = useNavigation<NavigationProp<EncyclopediaParams>>()
 
@@ -84,6 +86,7 @@ function Categories({ categories }: { categories: Category[] }) {
   )
 }
 
+/** The articles that match the search, the best first. */
 function Results({ articles, query }: { articles: Article[]; query: string }) {
   const { t } = useI18n()
   const navigation = useNavigation<NavigationProp<EncyclopediaParams>>()
@@ -120,6 +123,7 @@ function Results({ articles, query }: { articles: Article[]; query: string }) {
   )
 }
 
+/** Shown before the first download: loading, or how to try again. */
 function NoArticles() {
   const { t } = useI18n()
   const { hasFailed, refresh } = useArticles()

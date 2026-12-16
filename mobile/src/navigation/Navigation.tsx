@@ -15,15 +15,17 @@ const RootStack = createNativeStackNavigator({
 
 const StaticNavigation = createStaticNavigation(RootStack)
 
-// A screen without its own URL shows only its name: its parameters can name the person.
-// The names must differ, or the browser's Back does not follow the screens.
+/**
+ * A screen without its own URL shows only its name: its parameters can name the person.
+ * The names must differ, or the browser's Back does not follow the screens.
+ */
 export const getAddress: typeof getPathFromState = (state, options) => {
   const { name } = state.routes[state.index ?? state.routes.length - 1]
   const route = routes[name as keyof typeof routes]
   return 'linking' in route ? getPathFromState(state, options) : `/${openScreen(state)}`
 }
 
-// The tabs and the settings contain screens of their own
+/** The tabs and the settings contain screens of their own */
 function openScreen(state: Parameters<typeof getPathFromState>[0]): string {
   const route = state.routes[state.index ?? state.routes.length - 1]
   if (route.state) {
@@ -33,6 +35,7 @@ function openScreen(state: Parameters<typeof getPathFromState>[0]): string {
   return route.name === 'Main' ? 'Feed' : route.name
 }
 
+/** All screens. On the web, the address follows the open screen. */
 export function Navigation() {
   return (
     <StaticNavigation linking={{ enabled: true, prefixes: [], getPathFromState: getAddress }} />
@@ -41,7 +44,7 @@ export function Navigation() {
 
 type RootStackParamList = StaticParamList<typeof RootStack>
 
-// Types useNavigation() and links everywhere in the app
+/** Types useNavigation() and links everywhere in the app */
 declare global {
   namespace ReactNavigation {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type

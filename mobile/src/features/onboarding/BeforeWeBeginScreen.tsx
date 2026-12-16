@@ -14,6 +14,7 @@ import { SpeechBubble } from '../../ui/SpeechBubble'
 import { colors, radius, space } from '../../ui/theme'
 import { useSignUp } from './SignUpContext'
 
+/** What to know and to agree with before the sign-up. */
 export function BeforeWeBeginScreen() {
   const { t } = useI18n()
   const navigation = useNavigation()
@@ -63,6 +64,7 @@ export function BeforeWeBeginScreen() {
 
 type PointProps = { color: string; title: string; text: string; children?: ReactNode }
 
+/** One of the points to know, with its check mark. */
 function Point({ color, title, text, children }: PointProps) {
   return (
     <View style={styles.point}>

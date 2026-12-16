@@ -11,8 +11,10 @@ import { WelcomeScreen } from '../features/onboarding/WelcomeScreen'
 import { WhosUsingOkyScreen } from '../features/onboarding/WhosUsingOkyScreen'
 import { mainLayout, MainTabs } from './MainTabs'
 
-// Every screen of the app, one entry per line. `linking` is its URL on the web.
-// A screen that needs earlier answers has no URL: opening it directly starts from Welcome.
+/**
+ * Every screen of the app, one entry per line. `linking` is its URL on the web.
+ * A screen that needs earlier answers has no URL: opening it directly starts from Welcome.
+ */
 export const routes = {
   Welcome: { screen: WelcomeScreen, linking: '' },
   BeforeWeBegin: { screen: BeforeWeBeginScreen, linking: 'begin' },

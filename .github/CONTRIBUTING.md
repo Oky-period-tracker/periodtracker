@@ -2,7 +2,7 @@
 
 👍🥳 First off, thank you for considering contributing to this project! Your efforts make a significant difference in the quality and success of this project.🥳👍
 
-The guide assumes that you have read and understood the readme file, able to [Setup](./docs/setup.md) the project on your local machine and familiar with JavaScript, React and Typescript.
+The guide assumes that you have read and understood the readme file, able to [Setup](../docs/setup.md) the project on your local machine and familiar with JavaScript, React and Typescript.
 
 ## How to Contribute
 
@@ -60,9 +60,9 @@ git checkout -b feature_name
 
 2. Make your changes to the codebase.
 
-   Please aim for clean and readable code. If you want guidance, check out the [recommended reading](./docs/code/recommended_reading.md)
+   Please aim for clean and readable code. If you want guidance, check out the [recommended reading](../docs/code/recommended_reading.md)
 
-   If you are adding a significant new feature, which other deployment teams may not want to use, please implement it as an optional submodule. See here for guidance on importing files from [optional submodules](./docs/code/optional_submodules.md)
+   If you are adding a significant new feature, which other deployment teams may not want to use, please implement it as an optional submodule. See here for guidance on importing files from [optional submodules](../docs/code/optional_submodules.md)
 
 3. Commit Changes
    Commit your changes with a clear and descriptive commit message.

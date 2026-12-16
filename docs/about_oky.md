@@ -83,11 +83,11 @@ Oky lets girls feel in control and more confident by tracking their periods, and
 
 We welcome code and on-code contributions to this project! Please follow these steps to get started:
 
-- Setup the project by following the instruction in the [Project Setup Guide](./docs/setup.md) to prepare the environment
-- Start the project using the provided [Steps.](./docs/start_project.md) to start the backend, CMS, and API for development.
+- Setup the project by following the instruction in the [Project Setup Guide](./setup.md) to prepare the environment
+- Start the project using the provided [Steps.](./start_project.md) to start the backend, CMS, and API for development.
 
 - Connect with us on our Slack/Discord channel to stay updated, connected and collaborate! <!-- maybe link it here?-->
 
-- Read our [CONTRIBUTING](./CONTRIBUTING.md) guidelines for detailed steps on contributing code, reporting issues or suggesting features.
+- Read our [CONTRIBUTING](../.github/CONTRIBUTING.md) guidelines for detailed steps on contributing code, reporting issues or suggesting features.
 
 By following these steps, you’ll be ready to make meaningful contributions to the project. Thank you for your support!

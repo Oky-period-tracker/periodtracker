@@ -4,7 +4,9 @@ import dotenv from 'dotenv'
 import { argv } from 'process'
 
 // Sets DATABASE_SYNCHRONIZE in these files:
-const files = ['./packages/api/.env', './packages/cms/.env']
+const files = ['packages/api/.env', 'packages/cms/.env'].map((file) =>
+  path.join(__dirname, '..', file),
+)
 
 let enabled = 'false'
 
@@ -21,5 +23,5 @@ files.forEach((filePath) => {
     .map(([key, value]) => `${key}=${value}`)
     .join('\n')
 
-  fs.writeFileSync(path.join(__dirname, filePath), newEnv)
+  fs.writeFileSync(filePath, newEnv)
 })

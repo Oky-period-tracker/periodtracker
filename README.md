@@ -105,9 +105,9 @@ If you need a native dev build (for example to test push notifications or Fireba
 
 ### Code
 
-[Contributing](./CONTRIBUTING.md)
+[Contributing](./.github/CONTRIBUTING.md)
 
-[Learn about Oky](./AboutOky.md)
+[Learn about Oky](./docs/about_oky.md)
 
 [Submodules](./docs/modules.md)
 

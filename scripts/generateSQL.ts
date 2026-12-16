@@ -1,6 +1,6 @@
 import * as fs from 'fs'
-import { Quiz, StaticContent } from './app/src/core/types'
-import { content as staleContent } from './app/src/resources/translations/content'
+import { Quiz, StaticContent } from '../app/src/core/types'
+import { content as staleContent } from '../app/src/resources/translations/content'
 
 const columnNames = {
   category: ['id', 'title', 'primary_emoji', 'primary_emoji_name', 'lang'],

@@ -73,7 +73,7 @@ const getMetadata = async (obj) => {
 }
 
 const generateMetadata = async () => {
-  const assetPathsFile = require(`${assetsFolder}/paths`)
+  const assetPathsFile = require(path.resolve(assetsFolder, 'paths'))
 
   const data = await getMetadata(assetPathsFile.assetsPaths)
 
@@ -92,7 +92,7 @@ const isWithinTolerance = (a: number, b: number, percentage: number = 0.1) => {
 
 const compareMetadata = () => {
   const coreMetaDataFile = require(`./metaData`)
-  const assetsMetaDataFile = require(`${assetsFolder}/metaData`)
+  const assetsMetaDataFile = require(path.resolve(assetsFolder, 'metaData'))
   const coreData = coreMetaDataFile.metaData
   const metaData = assetsMetaDataFile.metaData
 

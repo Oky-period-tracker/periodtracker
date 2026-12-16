@@ -1,7 +1,7 @@
 import fs from 'fs'
 import { v4 as uuid } from 'uuid'
 import { logger } from './logger'
-import { content } from './app/src/resources/translations'
+import { content } from '../app/src/resources/translations'
 
 const localeToUpdate = ''
 

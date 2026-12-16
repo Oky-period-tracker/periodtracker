@@ -9,7 +9,7 @@ import {
   fromHelpCenters,
   fromQuizzes,
 } from '@oky/core'
-import { StaticContent } from './app/src/core/types'
+import { StaticContent } from '../app/src/core/types'
 
 const locale = 'en'
 const cms_url = 'https://cms.okyapp.info/'

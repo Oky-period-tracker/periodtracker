@@ -22,7 +22,7 @@ const service = { readSaved: async () => null, download: async () => englishArti
 // Going back happens later: the articles are already there
 function LoggedIn({ as, children }: { as?: Profile; children: ReactNode }) {
   const { profile, open } = useSession()
-  const { articles } = useArticles()
+  const { content: articles } = useArticles()
   useEffect(() => {
     if (as) {
       open(as)

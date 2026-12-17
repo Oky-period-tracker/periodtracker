@@ -14,7 +14,7 @@ const EncyclopediaContext = createContext<Encyclopedia>(undefined)
 
 /** Applies the age limit for all screens of the encyclopedia. */
 export function EncyclopediaProvider({ children }: { children: ReactNode }) {
-  const { articles } = useArticles()
+  const { content: articles } = useArticles()
   const age = useAge()
 
   const encyclopedia = useMemo<Encyclopedia>(() => {

@@ -15,6 +15,8 @@ import { demoAccounts } from './core/accounts/demoAccounts'
 import { createMemoryAccountService } from './core/accounts/memoryAccountService'
 import { secureStorage } from './core/accounts/secureStorage'
 import { createArticleService } from './core/articles/articleService'
+import type { CmsOptions } from './core/downloads/downloadService'
+import { createLegalServices } from './core/legal/legalServices'
 import { avatars } from './ui/avatars'
 import { API_URL, CMS_URL } from './config'
 
@@ -40,15 +42,17 @@ const accounts = hasDemoProfiles
       randomBytes: Crypto.getRandomBytes,
     })
 
-const articles = createArticleService({
+const cms: CmsOptions = {
   url: CMS_URL,
   storage: AsyncStorage,
   request: (url, options) => fetch(url, options),
-})
+}
+const articles = createArticleService(cms)
+const legal = createLegalServices(cms)
 
 /**
- * Starts the app: loads the fonts, then connects the screens to the accounts and the
- * articles.
+ * Starts the app: loads the fonts, then connects the screens to the accounts, the
+ * articles and the legal texts.
  */
 export function App() {
   const [fontsLoaded, fontsError] = useFonts({
@@ -65,5 +69,5 @@ export function App() {
     }
   }, [isReady])
 
-  return isReady ? <AppRoot accounts={accounts} articles={articles} /> : null
+  return isReady ? <AppRoot accounts={accounts} articles={articles} legal={legal} /> : null
 }

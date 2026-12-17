@@ -5,7 +5,9 @@ import { demoAccounts } from '../../src/core/accounts/demoAccounts'
 import { createMemoryAccountService } from '../../src/core/accounts/memoryAccountService'
 import type { AccountService } from '../../src/core/accounts/types'
 import type { ArticleService } from '../../src/core/articles/types'
+import type { LegalServices } from '../../src/core/legal/types'
 import { englishArticles } from './articles'
+import { sampleLegal } from './legal'
 
 const sampleArticles: ArticleService = {
   readSaved: async () => null,
@@ -15,8 +17,9 @@ const sampleArticles: ArticleService = {
 export const renderApp = ({
   accounts = createMemoryAccountService(),
   articles = sampleArticles,
-}: { accounts?: AccountService; articles?: ArticleService } = {}) =>
-  render(<AppRoot accounts={accounts} articles={articles} />)
+  legal = sampleLegal,
+}: { accounts?: AccountService; articles?: ArticleService; legal?: LegalServices } = {}) =>
+  render(<AppRoot accounts={accounts} articles={articles} legal={legal} />)
 
 export const button = (name: string) => screen.getByRole('button', { name })
 

@@ -1,14 +1,14 @@
 import { type NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native'
 import { memo, useDeferredValue, useMemo, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { useProfile } from '../../core/accounts/SessionContext'
 import type { Article, Category } from '../../core/articles/types'
 import { useI18n } from '../../i18n/I18nProvider'
 import type { EncyclopediaParams } from '../../navigation/MainTabs'
 import { AppText } from '../../ui/AppText'
-import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
+import { NotDownloaded } from '../../ui/NotDownloaded'
 import { LinkRow, RowGroup } from '../../ui/Rows'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SearchField } from '../../ui/SearchField'
@@ -24,12 +24,12 @@ const MAX_RESULTS = 30
 export function EncyclopediaScreen() {
   const { t } = useI18n()
   const { avatar } = useProfile()
-  const { refreshIfOld } = useArticles()
+  const articles = useArticles()
   const encyclopedia = useEncyclopedia()
   const [search, setSearch] = useState('')
   const query = useDeferredValue(search.trim())
 
-  useFocusEffect(refreshIfOld)
+  useFocusEffect(articles.refreshIfOld)
 
   return (
     <ScreenLayout title={t('tabEncyclopedia')}>
@@ -49,7 +49,11 @@ export function EncyclopediaScreen() {
           )}
         </>
       ) : (
-        <NoArticles />
+        <NotDownloaded
+          download={articles}
+          loading={t('articlesLoading')}
+          failed={t('articlesFailed')}
+        />
       )}
     </ScreenLayout>
   )
@@ -127,29 +131,6 @@ const Results = memo(function Results({
     </>
   )
 })
-
-/** Shown before the first download: loading, or how to try again. */
-function NoArticles() {
-  const { t } = useI18n()
-  const { hasFailed, refresh } = useArticles()
-
-  return (
-    <Card>
-      {hasFailed ? (
-        <>
-          <AppText accessibilityLiveRegion="polite">{t('articlesFailed')}</AppText>
-          <Button label={t('tryAgain')} onPress={refresh} />
-        </>
-      ) : (
-        <ActivityIndicator
-          accessibilityLabel={t('articlesLoading')}
-          size="large"
-          color={colors.back}
-        />
-      )}
-    </Card>
-  )
-}
 
 const styles = StyleSheet.create({
   emoji: {

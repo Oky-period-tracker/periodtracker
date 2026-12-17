@@ -1,3 +1,5 @@
+import type { DownloadService } from '../downloads/types'
+
 /** A question and its answer. */
 export type Article = {
   id: string
@@ -16,9 +18,4 @@ export type Topic = { id: string; title: string; articles: Article[] }
 export type Category = { id: string; title: string; emoji: string; topics: Topic[] }
 
 /** Where the articles come from. */
-export interface ArticleService {
-  /** Null when nothing was saved for this language */
-  readSaved(language: string): Promise<Article[] | null>
-  /** Null when nothing changed since the last download. Fails without internet. */
-  download(language: string): Promise<Article[] | null>
-}
+export type ArticleService = DownloadService<Article[]>

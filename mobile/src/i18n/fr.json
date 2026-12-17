@@ -160,5 +160,8 @@
   "nothingFound": "Aucun résultat. Essaie un autre mot.",
   "moreResults": "Voici les {count} premiers. Ajoute un mot pour trouver ta réponse.",
   "articlesLoading": "Chargement des articles…",
-  "articlesFailed": "Connecte-toi à Internet pour charger les articles."
+  "articlesFailed": "Connecte-toi à Internet pour charger les articles.",
+
+  "legalLoading": "Chargement du texte…",
+  "legalFailed": "Nous ne pouvons pas afficher ce texte pour le moment. Vérifie ta connexion à Internet, puis réessaie."
 }

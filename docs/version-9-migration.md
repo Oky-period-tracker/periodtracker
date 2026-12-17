@@ -65,6 +65,8 @@ Today the API stores a plain SHA-256 hash of the username (`HashedName.ts`). Som
 
 ## 5. Before the release
 
+- [x] The terms and the privacy policy come from the CMS, and stay readable without internet once downloaded.
+- [ ] Check that the CMS of each country has both texts in every language of its app. Without them, the app says that it cannot show the text.
 - [ ] Put the changed API on `api-dev` before testing the app against it.
 - [ ] Try the accounts on a real iPhone and a real Android phone: closing the app, no internet, deleting the app and installing it again.
 - [ ] Try moving to a new iPhone from a backup: accounts never saved online could be erased.

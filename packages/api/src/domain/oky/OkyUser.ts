@@ -81,7 +81,7 @@ export class OkyUser {
   @Column({ name: 'store', type: 'json', nullable: true })
   private store: null | {
     storeVersion: number
-    appState: object
+    appState: { app?: object }
   }
 
   @Column({ name: 'date_signed_up' })
@@ -217,25 +217,47 @@ export class OkyUser {
     location,
     secretQuestion,
     metadata,
+    country,
+    province,
   }: {
-    name: string
-    dateOfBirth: Date
-    gender: Gender
-    location: string
-    secretQuestion: string
-    metadata: UserMetadata
+    name?: string
+    dateOfBirth?: Date
+    gender?: Gender
+    location?: string
+    secretQuestion?: string
+    metadata?: UserMetadata
+    country?: string
+    province?: string
   }) {
-    if (!name) {
-      throw new Error(`The user name must be provided`)
+    if (name === '') {
+      throw new Error(`The user name must not be empty`)
     }
 
-    const hashedName = await HashedName.fromPlainName(name)
-    this.name = hashedName
-    this.dateOfBirth = dateOfBirth
-    this.gender = gender
-    this.location = location
-    this.memorable = await this.memorable.changeQuestion(secretQuestion)
-    this.metadata = metadata
+    // What is left out stays as it is
+    this.name = name ? await HashedName.fromPlainName(name) : this.name
+    this.dateOfBirth = dateOfBirth ?? this.dateOfBirth
+    this.gender = gender ?? this.gender
+    this.location = location ?? this.location
+    this.memorable = secretQuestion
+      ? await this.memorable.changeQuestion(secretQuestion)
+      : this.memorable
+    this.metadata = metadata ?? this.metadata
+    this.country = country ?? this.country
+    this.province = province ?? this.province
+  }
+
+  /**
+   * Version 8 keeps the avatar and the theme in the same block as the period history:
+   * everything else in it must stay as it is. Any avatar is accepted: each country has its own.
+   */
+  public savePreferences({ avatar, theme }: { avatar?: string; theme?: string }) {
+    const { storeVersion = 0, appState } = this.store ?? {}
+    const app = { ...appState?.app, ...(avatar && { avatar }), ...(theme && { theme }) }
+    this.store = { storeVersion, appState: { ...appState, app } }
+  }
+
+  public async hasName(name: string) {
+    return (await HashedName.fromPlainName(name)).getHashName() === this.name.getHashName()
   }
 
   public async editSecretAnswer(previousSecretAnswer: string, nextSecretAnswer: string) {

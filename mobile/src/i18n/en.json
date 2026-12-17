@@ -51,7 +51,7 @@
   "nicknameQuestion": "What should we call you?",
   "nicknamePlaceholder": "Type your nickname",
   "nicknameTooShort": "Use at least 3 characters.",
-  "nicknameTaken": "This nickname is already used on this phone.",
+  "nicknameTaken": "This nickname is already used. Choose another one.",
   "ageQuestion": "How old are you?",
   "agePlaceholder": "I am …",
   "ageOption": "I am {age} years old",
@@ -103,7 +103,8 @@
   "logInText": "Log in to get your profile back on this phone.",
   "yourNickname": "Your nickname",
   "onlineNeeded": "You need to be online to log in.",
-  "wrongCredentials": "That nickname or password is not right. Try again.",
+  "noInternet": "There is no internet. Connect, then try again.",
+  "wrongCredentials": "That nickname or password is not right. Check the capital letters in your nickname, and try again.",
   "cantLogIn": "I can't log in",
 
   "notFoundTitle": "We couldn't find your account on this device",
@@ -121,6 +122,7 @@
   "tabSettings": "Settings",
 
   "onThisPhone": "Only on this phone",
+  "needsOtherName": "Choose another nickname to save it online",
   "editMyProfile": "Edit my profile",
   "switchOrLogOut": "Switch profile or log out",
   "makeOkyYours": "Make Oky yours",

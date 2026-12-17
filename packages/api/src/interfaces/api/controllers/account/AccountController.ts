@@ -20,6 +20,7 @@ import { LoginRequest } from './requests/LoginRequest'
 import { ReplaceStoreRequest } from './requests/ReplaceStoreRequest'
 import { ResetPasswordRequest } from './requests/ResetPasswordRequest'
 import { EditInfoRequest } from './requests/EditInfoRequest'
+import { PreferencesRequest } from './requests/PreferencesRequest'
 import { EditSecretAnswerRequest } from './requests/EditSecretAnswerRequest'
 import { DeleteUserFromPasswordRequest } from './requests/DeleteUserFromPasswordRequest'
 import { UpdateMetadataRequest } from './requests/UpdateMetadata'
@@ -148,7 +149,8 @@ export class AccountController {
     @CurrentUser({ required: true }) userId: string,
     @Body() request: EditInfoRequest,
   ) {
-    const { name, gender, dateOfBirth, secretQuestion, location, metadata } = request
+    const { name, gender, dateOfBirth, secretQuestion, location, metadata, country, province } =
+      request
     // TODO:PH
     // let isProfileUpdateSkipped = false
     // if (!city) {
@@ -158,12 +160,23 @@ export class AccountController {
       userId,
       name,
       gender,
-      dateOfBirth: new Date(dateOfBirth),
+      dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : undefined,
       location,
       secretQuestion,
       metadata,
+      country,
+      province,
     })
 
+    return { userId }
+  }
+
+  @Post('/preferences')
+  public async savePreferences(
+    @CurrentUser({ required: true }) userId: string,
+    @Body() { avatar, theme }: PreferencesRequest,
+  ) {
+    await this.okyUserApplicationService.savePreferences({ userId, avatar, theme })
     return { userId }
   }
 

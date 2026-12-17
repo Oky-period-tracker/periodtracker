@@ -1,7 +1,19 @@
 import type { AvatarId } from '../core/accounts/types'
 
-/** Neutral placeholders: the real characters are not public, so they cannot be in this repository */
-export const avatars: { id: AvatarId; name: string; color: string }[] = [
+export type Avatar = {
+  /** Saved online. Use the id of version 8 for the same avatar, so people keep theirs. */
+  id: AvatarId
+  name: string
+  color: string
+}
+
+/**
+ * The avatars of this country, the only place with their names. The first one is for accounts that
+ * chose none.
+ *
+ * Neutral placeholders: the real characters are not public, so they cannot be in this repository.
+ */
+export const avatars: Avatar[] = [
   { id: 'ari', name: 'Ari', color: '#C2185B' },
   { id: 'nur', name: 'Nur', color: '#2E7D32' },
   { id: 'julia', name: 'Anu', color: '#4527A0' },

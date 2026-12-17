@@ -33,7 +33,7 @@ export function useLogIn(wrongCredentials: TextKey) {
       if (result.ok) {
         openFeed(result.profile)
       } else {
-        setError(wrongCredentials)
+        setError(result.reason === 'offline' ? 'noInternet' : wrongCredentials)
       }
     } catch {
       setError('somethingWentWrong')

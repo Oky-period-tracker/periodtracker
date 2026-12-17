@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native'
+import { render, screen, userEvent, waitFor } from '@testing-library/react-native'
 
 import { AppRoot } from '../../src/AppRoot'
 import { demoAccounts } from '../../src/core/accounts/demoAccounts'
@@ -20,8 +20,12 @@ export const renderApp = ({
 
 export const button = (name: string) => screen.getByRole('button', { name })
 
-export const press = async (name: string) =>
-  userEvent.press(await screen.findByRole('button', { name }))
+/** A button can wait for a check, for example whether the nickname is free */
+export const press = async (name: string) => {
+  const found = await screen.findByRole('button', { name })
+  await waitFor(() => expect(found).toBeEnabled())
+  await userEvent.press(found)
+}
 
 export const choose = async (name: string) =>
   userEvent.press(await screen.findByRole('radio', { name }))

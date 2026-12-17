@@ -51,7 +51,7 @@
   "nicknameQuestion": "Comment veux-tu qu'on t'appelle ?",
   "nicknamePlaceholder": "Écris ton surnom",
   "nicknameTooShort": "Utilise au moins 3 caractères.",
-  "nicknameTaken": "Ce surnom est déjà utilisé sur ce téléphone.",
+  "nicknameTaken": "Ce surnom est déjà utilisé. Choisis-en un autre.",
   "ageQuestion": "Quel âge as-tu ?",
   "agePlaceholder": "J'ai …",
   "ageOption": "J'ai {age} ans",
@@ -103,7 +103,8 @@
   "logInText": "Connecte-toi pour retrouver ton profil sur ce téléphone.",
   "yourNickname": "Ton surnom",
   "onlineNeeded": "Tu dois avoir Internet pour te connecter.",
-  "wrongCredentials": "Ce surnom ou ce mot de passe n'est pas le bon. Réessaie.",
+  "noInternet": "Il n'y a pas d'Internet. Vérifie ta connexion, puis réessaie.",
+  "wrongCredentials": "Ce surnom ou ce mot de passe n'est pas le bon. Vérifie les majuscules de ton surnom, puis réessaie.",
   "cantLogIn": "Je n'arrive pas à me connecter",
 
   "notFoundTitle": "Nous n'avons pas trouvé ton compte sur cet appareil",
@@ -121,6 +122,7 @@
   "tabSettings": "Réglages",
 
   "onThisPhone": "Seulement sur ce téléphone",
+  "needsOtherName": "Choisis un autre surnom pour l'enregistrer en ligne",
   "editMyProfile": "Modifier mon profil",
   "switchOrLogOut": "Changer de profil ou se déconnecter",
   "makeOkyYours": "Personnalise Oky",

@@ -14,6 +14,8 @@ describe('OkyUserApplicationService', () => {
     deleteFromPassword: jest.fn(),
     replaceStore: jest.fn(),
     editInfo: jest.fn(),
+    hasName: jest.fn(),
+    savePreferences: jest.fn(),
     editSecretAnswer: jest.fn(),
   }
 
@@ -330,6 +332,80 @@ describe('OkyUserApplicationService', () => {
       }
 
       expect(okyUserRepository.byId).toHaveBeenCalledWith('someUserId')
+    })
+  })
+
+  describe('editInfo with a name that is already used', () => {
+    const command = {
+      userId: '123',
+      name: 'bbb',
+      dateOfBirth: new Date(),
+      location: 'Urban',
+      gender: 'Male' as const,
+      secretQuestion: 'favourite_actor',
+    }
+
+    beforeEach(() => {
+      mockOkyUser.editInfo.mockClear()
+      ;(okyUserRepository.byId as jest.Mock).mockResolvedValue(mockOkyUser)
+      ;(okyUserRepository.byName as jest.Mock).mockResolvedValue({ id: '456' })
+    })
+
+    it('refuses to change to it', async () => {
+      mockOkyUser.hasName.mockResolvedValue(false)
+      await expect(okyUserApplicationService.editInfo(command)).rejects.toMatchObject({
+        httpCode: 409,
+      })
+      expect(mockOkyUser.editInfo).not.toHaveBeenCalled()
+      expect(okyUserRepository.save).not.toHaveBeenCalled()
+    })
+
+    it('does not look for a name when it is left out', async () => {
+      mockOkyUser.hasName.mockClear()
+      await okyUserApplicationService.editInfo({ userId: '123', province: '2' })
+      expect(mockOkyUser.hasName).not.toHaveBeenCalled()
+      expect(okyUserRepository.byName).not.toHaveBeenCalled()
+      expect(mockOkyUser.editInfo).toHaveBeenCalledWith({ province: '2' })
+    })
+
+    it('refuses a country that is not a text', async () => {
+      mockOkyUser.hasName.mockResolvedValue(true)
+      const bad = { ...command, country: { a: 1 } as unknown as string }
+      await expect(okyUserApplicationService.editInfo(bad)).rejects.toMatchObject({ httpCode: 400 })
+      expect(okyUserRepository.save).not.toHaveBeenCalled()
+    })
+
+    it('still accepts other changes from two people who already share a name', async () => {
+      mockOkyUser.hasName.mockResolvedValue(true)
+      await okyUserApplicationService.editInfo(command)
+      expect(mockOkyUser.editInfo).toHaveBeenCalled()
+    })
+  })
+
+  describe('savePreferences', () => {
+    it('saves them for this user', async () => {
+      ;(okyUserRepository.byId as jest.Mock).mockResolvedValue(mockOkyUser)
+      await okyUserApplicationService.savePreferences({ userId: '123', theme: 'hills' })
+      expect(mockOkyUser.savePreferences).toHaveBeenCalledWith({ theme: 'hills' })
+      expect(okyUserRepository.save).toHaveBeenCalledWith(mockOkyUser)
+    })
+
+    it.each([{ theme: { a: 1 } }, { avatar: '' }, { avatar: 'x'.repeat(51) }])(
+      'refuses %j',
+      async (bad) => {
+        ;(okyUserRepository.byId as jest.Mock).mockResolvedValue(mockOkyUser)
+        await expect(
+          okyUserApplicationService.savePreferences({ userId: '123', ...(bad as object) }),
+        ).rejects.toMatchObject({ httpCode: 400 })
+        expect(okyUserRepository.save).not.toHaveBeenCalled()
+      },
+    )
+
+    it('fails when the user is not found', async () => {
+      ;(okyUserRepository.byId as jest.Mock).mockResolvedValue(null)
+      await expect(
+        okyUserApplicationService.savePreferences({ userId: '123', theme: 'hills' }),
+      ).rejects.toMatchObject({ httpCode: 404 })
     })
   })
 

@@ -39,7 +39,8 @@ export function WhosUsingOkyScreen() {
 
   useEffect(() => {
     void load()
-  }, [load])
+    return accounts.onChange(() => void load())
+  }, [accounts, load])
 
   return (
     <ScreenLayout

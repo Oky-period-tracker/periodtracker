@@ -4,7 +4,7 @@ import type { AccountService, Details, Profile } from './types'
 /** An account as it is kept on the phone. */
 export type StoredAccount = { profile: Profile; details: Details; password: string }
 
-/** Temporary: accounts are lost when the app closes. The real storage and API replace this. */
+/** For the tests and the demo profiles: accounts are lost when the app closes. */
 export function createMemoryAccountService(seed: StoredAccount[] = []): AccountService {
   let stored = seed.map((account) => ({
     ...account,
@@ -92,5 +92,9 @@ export function createMemoryAccountService(seed: StoredAccount[] = []): AccountS
       stored = stored.filter(({ profile }) => profile.id !== id)
       return { ok: true }
     },
+
+    async sync() {},
+
+    onChange: () => () => {},
   }
 }

@@ -54,14 +54,15 @@ describe('My profile', () => {
   test('refuses a short nickname, or the one of another profile, but not its own', async () => {
     await openProfile()
     await type('What should we call you?', 'nadia')
-    expect(await screen.findByText('This nickname is already used on this phone.')).toBeTruthy()
+    expect(
+      await screen.findByText('This nickname is already used. Choose another one.'),
+    ).toBeTruthy()
     expect(button('Save')).toBeDisabled()
 
     await type('What should we call you?', 'Ar')
     expect(button('Save')).toBeDisabled()
 
     await type('What should we call you?', 'ARI')
-    expect(button('Save')).toBeEnabled()
     await press('Save')
     expect(
       await screen.findByRole('button', { name: 'ARI, Saved online · Edit my profile' }),

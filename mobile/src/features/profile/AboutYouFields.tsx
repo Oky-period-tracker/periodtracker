@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { useAccounts } from '../../core/accounts/AccountServiceContext'
@@ -127,8 +127,13 @@ export function AboutYouFields({ values, nameCheck, onChange }: Props) {
 }
 
 /** Whether every question has a valid answer. */
-export const isComplete = ({ age, province, location, gender }: AboutYou, nameCheck: NameCheck) =>
-  nameCheck.isAvailable && !!age && !!province && !!location && !!gender
+export const isComplete = (
+  { age, country, province, location, gender }: AboutYou,
+  nameCheck: NameCheck,
+) => nameCheck.isAvailable && !!age && !!country && !!province && !!location && !!gender
+
+/** The check also asks online: only once the person stops typing */
+const PAUSE = 300
 
 type NameCheck = { isTooShort: boolean; isTaken: boolean; isAvailable: boolean }
 
@@ -146,19 +151,23 @@ export function useNameCheck(name: string = '', ownId?: string): NameCheck {
 /** Undefined while the answer for the current name is not known yet */
 function useIsNameFree(name: string, ownId?: string): boolean | undefined {
   const accounts = useAccounts()
+  const isFirst = useRef(true)
   const [checked, setChecked] = useState<{ name: string; isAvailable: boolean }>()
 
   useEffect(() => {
     let isCurrent = true
-    void accounts
-      .isNameAvailable(name, ownId)
-      .catch(() => true) // the nickname is checked again when the answers are saved
-      .then((isAvailable) => {
-        if (isCurrent) {
-          setChecked({ name, isAvailable })
-        }
-      })
+    const check = async () => {
+      // The nickname is checked again when the answers are saved
+      const isAvailable = await accounts.isNameAvailable(name, ownId).catch(() => true)
+      if (isCurrent) {
+        setChecked({ name, isAvailable })
+      }
+    }
+    // The nickname that is already there when the screen opens is not being typed
+    const timer = setTimeout(check, isFirst.current ? 0 : PAUSE)
+    isFirst.current = false
     return () => {
+      clearTimeout(timer)
       isCurrent = false
     }
   }, [accounts, name, ownId])

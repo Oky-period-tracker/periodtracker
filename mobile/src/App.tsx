@@ -2,20 +2,43 @@ import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold'
 import { Roboto_400Regular } from '@expo-google-fonts/roboto/400Regular'
 import { Roboto_700Bold } from '@expo-google-fonts/roboto/700Bold'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import * as Crypto from 'expo-crypto'
 import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { AppRoot } from './AppRoot'
+import { createAccountApi } from './core/accounts/accountApi'
+import { createAccountService } from './core/accounts/accountService'
+import { createAccountStore } from './core/accounts/accountStore'
 import { demoAccounts } from './core/accounts/demoAccounts'
 import { createMemoryAccountService } from './core/accounts/memoryAccountService'
+import { secureStorage } from './core/accounts/secureStorage'
 import { createArticleService } from './core/articles/articleService'
-import { CMS_URL } from './config'
+import { avatars } from './ui/avatars'
+import { API_URL, CMS_URL } from './config'
 
 void SplashScreen.preventAutoHideAsync()
 
-/** EXPO_PUBLIC_DEMO_PROFILES=1 starts with profiles already on the phone, in development only */
+/**
+ * EXPO_PUBLIC_DEMO_PROFILES=1 starts with profiles already on the phone, and sends nothing to the
+ * API. In development only.
+ */
 const hasDemoProfiles = __DEV__ && process.env.EXPO_PUBLIC_DEMO_PROFILES === '1'
+
+const accounts = hasDemoProfiles
+  ? createMemoryAccountService(demoAccounts)
+  : createAccountService({
+      store: createAccountStore({ secure: secureStorage, plain: AsyncStorage }),
+      api: createAccountApi({
+        url: API_URL,
+        request: (url, options) => fetch(url, options),
+        avatars,
+      }),
+      defaultAvatar: avatars[0].id,
+      randomId: Crypto.randomUUID,
+      randomBytes: Crypto.getRandomBytes,
+    })
 
 const articles = createArticleService({
   url: CMS_URL,
@@ -28,7 +51,6 @@ const articles = createArticleService({
  * articles.
  */
 export function App() {
-  const [accounts] = useState(() => createMemoryAccountService(hasDemoProfiles ? demoAccounts : []))
   const [fontsLoaded, fontsError] = useFonts({
     Roboto_400Regular,
     Roboto_700Bold,

@@ -8,10 +8,21 @@ import { LoginCommand } from './commands/LoginCommand'
 import { ReplaceStoreCommand } from './commands/ReplaceStoreCommand'
 import { DeleteUserCommand } from './commands/DeleteUserCommand'
 import { ResetPasswordCommand } from './commands/ResetPasswordCommand'
+import { PreferencesCommand } from './commands/PreferencesCommand'
 import { EditInfoCommand } from './commands/EditInfoCommand'
 import { EditSecretAnswerCommand } from './commands/EditSecretAnswerCommand'
 import { DeleteUserFromPasswordCommand } from './commands/DeleteUserFromPasswordCommand'
 import { UserVerifiedPeriodDaysCommand } from './commands/UserVerifiedPeriodDaysCommand'
+
+// The checks of the request classes are not enforced (see signup), so new values are checked here
+function checkTexts(values: object) {
+  for (const [name, value] of Object.entries(values)) {
+    const isLeftOut = value === undefined || value === null
+    if (!isLeftOut && (typeof value !== 'string' || value === '' || value.length > 50)) {
+      throw new HttpError(400, `${name} must be a short text`)
+    }
+  }
+}
 
 @Service()
 export class OkyUserApplicationService {
@@ -146,10 +157,19 @@ export class OkyUserApplicationService {
     gender,
     secretQuestion,
     metadata,
+    country,
+    province,
   }: EditInfoCommand) {
     const user = await this.okyUserRepository.byId(userId)
     if (!user) {
       throw new Error(`Cannot edit info for missing ${userId} user`)
+    }
+
+    checkTexts({ country, province })
+
+    // Two accounts with one name: only one of them could log in
+    if (name && !(await user.hasName(name)) && (await this.okyUserRepository.byName(name))) {
+      throw new HttpError(409, `User with this name already exists`)
     }
 
     await user.editInfo({
@@ -159,8 +179,20 @@ export class OkyUserApplicationService {
       gender,
       secretQuestion,
       metadata,
+      country,
+      province,
     })
 
+    return this.okyUserRepository.save(user)
+  }
+
+  public async savePreferences({ userId, ...preferences }: PreferencesCommand) {
+    const user = await this.okyUserRepository.byId(userId)
+    if (!user) {
+      throw new HttpError(404, `Cannot save preferences for missing ${userId} user`)
+    }
+    checkTexts(preferences)
+    user.savePreferences(preferences)
     return this.okyUserRepository.save(user)
   }
 

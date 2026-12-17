@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AccountServiceProvider } from './core/accounts/AccountServiceContext'
+import { AccountSync } from './core/accounts/AccountSync'
 import { SessionProvider } from './core/accounts/SessionContext'
 import type { AccountService } from './core/accounts/types'
 import type { ArticleService } from './core/articles/types'
@@ -23,6 +24,7 @@ export function AppRoot({ accounts, articles }: Props) {
           <AccountServiceProvider value={accounts}>
             <ArticlesProvider service={articles}>
               <SessionProvider>
+                <AccountSync />
                 <SignUpProvider>
                   <StatusBar style="dark" />
                   <Navigation />

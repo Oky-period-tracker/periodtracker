@@ -61,7 +61,7 @@ test('logging in by nickname does not say which part is wrong', async () => {
   await type('Your nickname', 'nobody')
   await type('Your password', 'oky')
   await press('Log in')
-  expect(await screen.findByText('That nickname or password is not right. Try again.')).toBeTruthy()
+  expect(await screen.findByText(/^That nickname or password is not right\./)).toBeTruthy()
 
   await type('Your nickname', 'ali')
   await press('Log in')

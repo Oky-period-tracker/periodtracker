@@ -42,7 +42,8 @@ export function SettingsScreen() {
     }
   }
 
-  const profileDetail = `${t(profile.savedOnline ? 'savedOnline' : 'onThisPhone')} · ${t('editMyProfile')}`
+  const savedWhere = profile.savedOnline ? 'savedOnline' : 'onThisPhone'
+  const profileDetail = `${t(profile.needsOtherName ? 'needsOtherName' : savedWhere)} · ${t('editMyProfile')}`
 
   return (
     <ScreenLayout title={t('tabSettings')}>

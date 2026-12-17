@@ -55,7 +55,7 @@ test('the province is asked once a country is chosen, and forgotten when the cou
 test.each([
   ['Al', 'Use at least 3 characters.'],
   ['  A  ', 'Use at least 3 characters.'],
-  [' AMINA', 'This nickname is already used on this phone.'],
+  [' AMINA', 'This nickname is already used. Choose another one.'],
 ])('the nickname "%s" is refused', async (name, error) => {
   const accounts = createMemoryAccountService([
     {

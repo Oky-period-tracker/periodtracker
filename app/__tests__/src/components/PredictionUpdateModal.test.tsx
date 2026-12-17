@@ -5,14 +5,15 @@ import { LEARN_MORE_ARTICLE_IDS } from '../../../src/config/learnMore'
 import { appTranslations } from '../../../src/resources/translations'
 
 const mockNavigate = jest.fn()
-const mockSetQuery = jest.fn()
 let mockState: Record<string, unknown>
+// The articles the encyclopedia lets her read (live, allowed for her age), with their subcategory
+let mockReadable: Array<{ id: string; subCategoryId: string }>
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }))
 jest.mock('../../../src/screens/EncyclopediaScreen/EncyclopediaContext', () => ({
-  useEncyclopedia: () => ({ setQuery: mockSetQuery }),
+  useEncyclopedia: () => ({ moderatedArticles: mockReadable }),
 }))
 jest.mock('react-redux', () => ({
   useSelector: (selector: (s: unknown) => unknown) => selector(mockState),
@@ -20,20 +21,12 @@ jest.mock('react-redux', () => ({
 }))
 
 const en = appTranslations.en
-const article = (extra = {}) => ({ id: 'a1', title: 'T', content: 'C', live: true, ...extra })
-const content = (articles: object) => ({
-  app: { locale: 'en' },
-  auth: { user: null },
-  content: {
-    articles: { byId: articles, allIds: Object.keys(articles) },
-    subCategories: { byId: { s1: { id: 's1', name: 'S', articles: ['a0', 'a1'] } }, allIds: ['s1'] },
-  },
-})
 
 beforeEach(() => {
   jest.clearAllMocks()
   LEARN_MORE_ARTICLE_IDS.predictions = []
-  mockState = content({ a1: article() })
+  mockState = { app: { locale: 'en' } }
+  mockReadable = [{ id: 'a1', subCategoryId: 's1' }]
 })
 
 describe('PredictionUpdateModal', () => {
@@ -66,12 +59,9 @@ describe('PredictionUpdateModal', () => {
     expect(screen.queryByText(en.prediction_update_learn_more)).toBeNull()
   })
 
-  it.each([
-    ['not live', article({ live: false })],
-    ['for older girls', article({ ageRestrictionLevel: 18 })],
-  ])('hides "Learn more" when the article is %s', (_, a1) => {
+  it('hides "Learn more" when the encyclopedia does not let her read the article', () => {
     LEARN_MORE_ARTICLE_IDS.predictions = ['a1']
-    mockState = content({ a1 })
+    mockReadable = [{ id: 'a0', subCategoryId: 's1' }]
     render(<PredictionUpdateModal visible onClose={jest.fn()} />)
     expect(screen.queryByText(en.prediction_update_learn_more)).toBeNull()
   })
@@ -82,7 +72,6 @@ describe('PredictionUpdateModal', () => {
     render(<PredictionUpdateModal visible onClose={onClose} />)
     fireEvent.press(screen.getByText(en.prediction_update_learn_more))
     expect(onClose).toHaveBeenCalledTimes(1)
-    expect(mockSetQuery).toHaveBeenCalledWith('')
     expect(mockNavigate).toHaveBeenCalledWith('encyclopedia', {
       screen: 'Articles',
       params: { subcategoryId: 's1', articleId: 'a1' },

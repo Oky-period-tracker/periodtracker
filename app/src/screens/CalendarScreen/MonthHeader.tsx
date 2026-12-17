@@ -2,12 +2,12 @@ import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import FontAwesome from '@expo/vector-icons/FontAwesome'
 import { useColor } from '../../hooks/useColor'
-import { useTranslate } from '../../hooks/useTranslate'
+import { useAccessibilityLabel } from '../../hooks/useAccessibilityLabel'
 
 // Month name with the info button next to it. The name shrinks before it pushes the arrows out.
 export const MonthHeader = ({ month, onInfoPress }: { month: string; onInfoPress: () => void }) => {
   const { calendar: c } = useColor()
-  const t = useTranslate()
+  const getAccessibilityLabel = useAccessibilityLabel()
   return (
     <View style={styles.row}>
       <Text
@@ -21,9 +21,9 @@ export const MonthHeader = ({ month, onInfoPress }: { month: string; onInfoPress
       <TouchableOpacity
         onPress={onInfoPress}
         hitSlop={8}
-        style={styles.info}
+        style={[styles.info, { backgroundColor: c.action }]}
         accessibilityRole="button"
-        accessibilityLabel={t('info_button')}
+        accessibilityLabel={getAccessibilityLabel('info_button')}
       >
         <FontAwesome name="info" size={14} color="#FFFFFF" />
       </TouchableOpacity>
@@ -41,6 +41,5 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2B5F8A',
   },
 })

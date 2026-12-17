@@ -24,8 +24,10 @@ const ArticlesScreen: ScreenComponent<'Articles'> = ({ navigation, route }) => {
   const allArticles = useSelector(articlesSelector)
 
   const articles = React.useMemo(() => {
+    // One article opened from elsewhere ("Learn more"): her search does not apply
+    if (onlyArticleId) return allArticles.byId[onlyArticleId] ? [allArticles.byId[onlyArticleId]] : []
     return subcategory?.articles.reduce<Article[]>((acc, articleId) => {
-      if (articleIds.includes(articleId) && (!onlyArticleId || articleId === onlyArticleId)) {
+      if (articleIds.includes(articleId)) {
         acc.push(allArticles.byId[articleId])
       }
       return acc

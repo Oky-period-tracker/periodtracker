@@ -10,8 +10,6 @@ import { useOpenArticle } from '../hooks/useOpenArticle'
 import { LegendRows } from '../screens/CalendarScreen/CalendarLegend'
 import { PredictionMessage } from '../screens/CalendarScreen/PredictionMessage'
 
-const ACTION_COLOR = '#2B5F8A'
-const SCREENS = 3
 const LEGEND_KEYS = [
   'calendar_legend_confirmed',
   'calendar_legend_likely_start',
@@ -37,21 +35,7 @@ export const PredictionUpdateModal = ({
   visible: boolean
   onClose: () => void
 }) => {
-  const { backgroundColor, modalBackdropColor, calendar: c } = useColor()
-  const getAccessibilityLabel = useAccessibilityLabel()
-  const openPredictions = useOpenArticle(LEARN_MORE_ARTICLE_IDS.predictions)
-  const openPaused = useOpenArticle(LEARN_MORE_ARTICLE_IDS.paused)
-  const [screen, setScreen] = React.useState(0)
-
-  React.useEffect(() => {
-    if (visible) setScreen(0)
-  }, [visible])
-
-  const isLast = screen === SCREENS - 1
-  const openArticle = [openPredictions, null, openPaused][screen]
-  const title = { color: c.messageTitle }
-  const body = { color: c.messageBody }
-
+  const { modalBackdropColor } = useColor()
   return (
     <Modal
       visible={visible}
@@ -62,83 +46,116 @@ export const PredictionUpdateModal = ({
       supportedOrientations={['portrait', 'landscape']}
     >
       <View style={[styles.backdrop, { backgroundColor: modalBackdropColor }]}>
-        <View style={[styles.card, { backgroundColor }]}>
-          <View style={styles.top}>
-            <View style={styles.dots}>
-              {Array.from({ length: SCREENS }, (_, i) => (
-                <View key={i} style={[styles.dot, i === screen && styles.dotActive]} />
-              ))}
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              style={[styles.close, { backgroundColor: c.messageBackground }]}
-              accessibilityRole="button"
-              accessibilityLabel={getAccessibilityLabel('close')}
-            >
-              <FontAwesome name="close" size={18} color={c.messageTitle} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Scrolls on small phones and with long translations; the buttons stay in view */}
-          <ScrollView key={screen} style={styles.scroll}>
-            {screen === 0 && (
-              <>
-                <View
-                  style={[styles.example, { backgroundColor: c.messageBackground }]}
-                  pointerEvents="none"
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                >
-                  {EXAMPLE_DAYS.map(([day, marking]) => (
-                    <CalendarDay key={day} date={{ dateString: `${day}`, day }} marking={marking} />
-                  ))}
-                </View>
-                <Text style={[styles.title, title]}>prediction_update_title</Text>
-                <Text style={[styles.body, body]}>prediction_update_body</Text>
-              </>
-            )}
-            {screen === 1 && (
-              <>
-                <Text style={[styles.title, title]}>prediction_update_colors_title</Text>
-                <LegendRows keys={LEGEND_KEYS} />
-              </>
-            )}
-            {screen === 2 && (
-              <>
-                <Text style={[styles.title, title]}>prediction_update_paused_title</Text>
-                <Text style={[styles.body, body]}>prediction_update_paused_intro</Text>
-                <PredictionMessage status={{ kind: 'paused' }} />
-                <Text style={[styles.body, styles.outro, body]}>prediction_update_paused_outro</Text>
-              </>
-            )}
-          </ScrollView>
-
-          <TouchableOpacity
-            style={styles.action}
-            onPress={isLast ? onClose : () => setScreen(screen + 1)}
-            accessibilityRole="button"
-          >
-            <Text style={styles.actionText}>
-              {isLast ? 'prediction_update_got_it' : 'prediction_update_next'}
-            </Text>
-          </TouchableOpacity>
-          {openArticle && (
-            <TouchableOpacity
-              style={styles.learnMore}
-              onPress={() => {
-                onClose()
-                openArticle()
-              }}
-              accessibilityRole="link"
-            >
-              <Text style={[styles.learnMoreText, { color: c.ovulationText }]}>
-                prediction_update_learn_more
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* Mounted only while open: starts on the first screen, and reads nothing while closed */}
+        {visible && <Card onClose={onClose} />}
       </View>
     </Modal>
+  )
+}
+
+const Card = ({ onClose }: { onClose: () => void }) => {
+  const { backgroundColor, calendar: c } = useColor()
+  const getAccessibilityLabel = useAccessibilityLabel()
+  const openPredictions = useOpenArticle(LEARN_MORE_ARTICLE_IDS.predictions)
+  const openPaused = useOpenArticle(LEARN_MORE_ARTICLE_IDS.paused)
+  const [screen, setScreen] = React.useState(0)
+
+  const title = { color: c.messageTitle }
+  const body = { color: c.messageBody }
+  const screens = [
+    {
+      openArticle: openPredictions,
+      content: (
+        <>
+          <View
+            style={[styles.example, { backgroundColor: c.messageBackground }]}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            {EXAMPLE_DAYS.map(([day, marking]) => (
+              <CalendarDay key={day} date={{ dateString: `${day}`, day }} marking={marking} />
+            ))}
+          </View>
+          <Text style={[styles.title, title]}>prediction_update_title</Text>
+          <Text style={[styles.body, body]}>prediction_update_body</Text>
+        </>
+      ),
+    },
+    {
+      openArticle: null,
+      content: (
+        <>
+          <Text style={[styles.title, title]}>prediction_update_colors_title</Text>
+          <LegendRows keys={LEGEND_KEYS} />
+        </>
+      ),
+    },
+    {
+      openArticle: openPaused,
+      content: (
+        <>
+          <Text style={[styles.title, title]}>prediction_update_paused_title</Text>
+          <Text style={[styles.body, body]}>prediction_update_paused_intro</Text>
+          <PredictionMessage status={{ kind: 'paused' }} />
+          <Text style={[styles.body, styles.outro, body]}>prediction_update_paused_outro</Text>
+        </>
+      ),
+    },
+  ]
+  const isLast = screen === screens.length - 1
+  const { openArticle, content } = screens[screen]
+
+  return (
+    <View style={[styles.card, { backgroundColor }]}>
+      <View style={styles.top}>
+        <View style={styles.dots}>
+          {screens.map((_, i) => (
+            <View
+              key={i}
+              style={[styles.dot, i === screen && [styles.dotActive, { backgroundColor: c.action }]]}
+            />
+          ))}
+        </View>
+        <TouchableOpacity
+          onPress={onClose}
+          style={[styles.close, { backgroundColor: c.messageBackground }]}
+          accessibilityRole="button"
+          accessibilityLabel={getAccessibilityLabel('close')}
+        >
+          <FontAwesome name="close" size={18} color={c.messageTitle} />
+        </TouchableOpacity>
+      </View>
+
+      {/* Scrolls on small phones and with long translations; the buttons stay in view */}
+      <ScrollView key={screen} style={styles.scroll}>
+        {content}
+      </ScrollView>
+
+      <TouchableOpacity
+        style={[styles.action, { backgroundColor: c.action }]}
+        onPress={isLast ? onClose : () => setScreen(screen + 1)}
+        accessibilityRole="button"
+      >
+        <Text style={styles.actionText}>
+          {isLast ? 'prediction_update_got_it' : 'prediction_update_next'}
+        </Text>
+      </TouchableOpacity>
+      {openArticle && (
+        <TouchableOpacity
+          style={styles.learnMore}
+          onPress={() => {
+            onClose()
+            openArticle()
+          }}
+          accessibilityRole="link"
+        >
+          <Text style={[styles.learnMoreText, { color: c.ovulationText }]}>
+            prediction_update_learn_more
+          </Text>
+        </TouchableOpacity>
+      )}
+    </View>
   )
 }
 
@@ -153,7 +170,7 @@ const styles = StyleSheet.create({
   },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#D3D8E0' },
-  dotActive: { width: 22, backgroundColor: ACTION_COLOR },
+  dotActive: { width: 22 },
   close: {
     width: 44,
     height: 44,
@@ -179,7 +196,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ACTION_COLOR,
   },
   actionText: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
   learnMore: { alignSelf: 'center', padding: 12, marginTop: 4 },

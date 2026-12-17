@@ -27,6 +27,7 @@ Tick a line when it is done and checked.
 
 - [x] **Period history, avatar and background.** Version 8 saves them online in one block (`/account/replace-store`), and saving replaces the whole block. Version 9 uses `/account/preferences` instead, which changes only the avatar and the background.
 - [ ] **Avatars that version 8 does not have.** Both versions use the same avatar field, and version 8 crashes on an avatar it does not have. A country that adds one in version 9 must first add it to its version 8, or wait until nobody uses version 8 any more.
+- [ ] **Mar.** The pack of the global app has Mar with a temporary, blurry picture. Before the release: add the final picture, and add Mar to version 8 or remove it from the pack.
 - [ ] **Avatars of each country.** Every country can have its own. Each country puts its list in `data/avatars.json` of its own pack, with the same ids as in its version 8, so people keep their avatar.
 - [x] **Pictures of the avatars.** They come from `assets/avatars/` in the country pack. An avatar without a picture is a coloured figure.
 - [ ] Check the pictures on a real iPhone and a real Android phone: each draws SVG files in its own way.

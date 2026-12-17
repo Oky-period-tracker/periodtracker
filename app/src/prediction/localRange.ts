@@ -44,7 +44,8 @@ export const weightedMean = (intervals: number[]) => weighted(intervals).mean
 
 const clip = (x: number) => Math.min(CYCLE_CLIP.max, Math.max(CYCLE_CLIP.min, x))
 
-// capDays: widest displayed half-range; wider shows the message instead of a range
+// "How the range must be calculated" (brief of 13 Dec), steps 5-9; the server does the same in
+// config.py. capDays: widest displayed half-range; wider shows the message instead of a range.
 export function localRange(
   mean: number,
   intervals: number[],
@@ -52,24 +53,25 @@ export function localRange(
 ): { cycle: CycleRange; irregular?: undefined } | { cycle: null; irregular: true } {
   const n = intervals.length
   const { bands, total, mean: ownMean } = weighted(intervals)
-  // Her own spread needs at least two intervals; until then it is the baseline's
-  // Weighted sample variance (reliability weights)
+  // Her own spread, as a weighted sample standard deviation. It needs at least two intervals;
+  // until then the spread is the baseline's.
   const dof = total - bands.reduce((a, b) => a + b.weight ** 2, 0) / (total || 1)
   const ownWeight = n >= 2 && dof > 0 ? total : 0
-  const ownVariance = ownWeight
-    ? intervals.reduce((a, l, i) => a + bands[i].weight * (l - ownMean!) ** 2, 0) / dof
+  const ownSpread = ownWeight
+    ? Math.sqrt(intervals.reduce((a, l, i) => a + bands[i].weight * (l - ownMean!) ** 2, 0) / dof)
     : 0
   const bump = bands.reduce((a, b) => a + b.bump ** 2, 0)
   const { baselineSd, baselineWeight, displayZ, sdFloor } = LOCAL_RANGE
-  const variance =
-    (ownWeight * ownVariance + baselineWeight * baselineSd ** 2) / (ownWeight + baselineWeight) + bump
-  const halfWidth = displayZ * Math.max(Math.sqrt(variance), sdFloor)
+  const blended =
+    (baselineWeight * baselineSd + ownWeight * ownSpread) / (baselineWeight + ownWeight)
+  // Rounded to whole days before the cap: 3.4 is drawn as ± 3, 3.5 shows the message
+  const halfWidth = Math.round(displayZ * Math.max(Math.sqrt(blended ** 2 + bump), sdFloor))
 
   if (halfWidth > capDays && n >= MIN_TRAINED_CYCLES) {
     return { cycle: null, irregular: true }
   }
   const half = Math.min(halfWidth, capDays)
   // The range is drawn around the clipped mean, so it never shrinks to a single day
-  const centre = clip(mean)
+  const centre = Math.round(clip(mean))
   return { cycle: { mean: centre, lower: clip(centre - half), upper: clip(centre + half) } }
 }

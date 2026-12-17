@@ -462,6 +462,15 @@ export interface AppTranslations {
   calendar_legend_likely_start: string
   calendar_legend_ovulation: string
   calendar_legend_today: string
+  prediction_update_title: string
+  prediction_update_body: string
+  prediction_update_colors_title: string
+  prediction_update_paused_title: string
+  prediction_update_paused_intro: string
+  prediction_update_paused_outro: string
+  prediction_update_next: string
+  prediction_update_got_it: string
+  prediction_update_learn_more: string
   too_far_behind: string
   torrential: string
   track_regularly_cycle_updates: string

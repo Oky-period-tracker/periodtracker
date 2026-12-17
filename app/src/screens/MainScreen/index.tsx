@@ -22,7 +22,7 @@ import { AvatarMessageProvider } from '../../contexts/AvatarMessageContext'
 import { IS_ANDROID } from '../../services/device'
 import { httpClient } from '../../services/HttpClient'
 import { User } from '../../types'
-import { editUser } from '../../redux/actions'
+import { editUser, setPredictionUpdateSeen } from '../../redux/actions'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   appTokenSelector,
@@ -30,6 +30,7 @@ import {
   currentUserSelector,
   cyclesNumberSelector,
   notificationReminderFrequencySelector,
+  predictionUpdateSeenSelector,
 } from '../../redux/selectors'
 import { generatePeriodDates } from '../../prediction/predictionLogic'
 import { usePredictionEngineState } from '../../contexts/PredictionProvider'
@@ -39,6 +40,7 @@ import { PeriodReminderModal } from './components/PeriodReminderModal'
 import { isReminderDay, likelyStartDays } from '../../services/notificationScheduler'
 import { usePeriodReminderSync } from '../../hooks/usePeriodReminderSync'
 import { useCalendarPrediction } from '../../hooks/useCalendarMarks'
+import { PredictionUpdateModal } from '../../components/PredictionUpdateModal'
 import { subscribeToNotificationTaps } from '../../services/periodReminderLocalNotification'
 
 const MainScreen: ScreenComponent<'Home'> = (props) => {
@@ -85,6 +87,15 @@ const MainScreenInner: ScreenComponent<'Home'> = ({ navigation, route }) => {
   const likelyStartsKey = likelyStartDays(calendarMarks).join()
   const [friendUnlockModalVisible, setFriendUnlockModalVisible] = React.useState(false)
   const [reminderModalVisible, setReminderModalVisible] = React.useState(false)
+  // Once per account: what changed in the predictions. Home's other pop-ups wait for it, and a
+  // moment more: iOS can't open a modal while another one is still closing.
+  const updateSeen = useSelector(predictionUpdateSeenSelector)
+  const [updateGone, setUpdateGone] = React.useState(updateSeen)
+  React.useEffect(() => {
+    if (!updateSeen || updateGone) return
+    const timeout = setTimeout(() => setUpdateGone(true), MODAL_CLOSE_MS)
+    return () => clearTimeout(timeout)
+  }, [updateSeen, updateGone])
   const friendUnlockModalShownRef = React.useRef(false)
   const reminderModalShownRef = React.useRef(false)
 
@@ -269,15 +280,19 @@ const MainScreenInner: ScreenComponent<'Home'> = ({ navigation, route }) => {
           />
         </View>
       )}
+      <PredictionUpdateModal
+        visible={!updateSeen && isFocused && !state.isPlaying}
+        onClose={() => reduxDispatch(setPredictionUpdateSeen())}
+      />
       <View>
         <FriendUnlockModal
-          visible={friendUnlockModalVisible && isFocused}
+          visible={friendUnlockModalVisible && isFocused && updateGone}
           toggleVisible={() => setFriendUnlockModalVisible(false)}
         />
       </View>
       <View>
         <PeriodReminderModal
-          visible={reminderModalVisible && isFocused}
+          visible={reminderModalVisible && isFocused && updateGone}
           onClose={handleReminderModalClose}
           onNavigateToEncyclopedia={handleReminderNavigateToEncyclopedia}
         />
@@ -287,6 +302,8 @@ const MainScreenInner: ScreenComponent<'Home'> = ({ navigation, route }) => {
 }
 
 export default MainScreen
+
+const MODAL_CLOSE_MS = 500
 
 const styles = StyleSheet.create({
   circleProgressContainer: {

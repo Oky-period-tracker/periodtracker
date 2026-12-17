@@ -1,10 +1,11 @@
 // app/src/components/CalendarDay.tsx
 import React from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native'
 import { useColor } from '../hooks/useColor'
 import { DayKind } from '../prediction/calendarMarks'
 
 const DAY_SIZE = 36
+const DASH_WIDTH = 1.5
 
 export type CalendarDayMarking = { kinds?: DayKind[]; isToday?: boolean; label?: string }
 
@@ -18,7 +19,15 @@ type Props = {
 
 // A square rotated 45° whose edge runs through the circle's centre covers the top-left half.
 const SPLIT_SIDE = DAY_SIZE * 1.5
-const SPLIT_OFFSET = DAY_SIZE / 2 - SPLIT_SIDE / 2 / Math.SQRT2 - SPLIT_SIDE / 2
+// Children are placed inside the dashed border, hence its width.
+const SPLIT_OFFSET = DAY_SIZE / 2 - SPLIT_SIDE / 2 / Math.SQRT2 - SPLIT_SIDE / 2 - DASH_WIDTH
+
+// Days Oky only thinks are possible have a dashed border
+export const dashed = (borderColor: string): ViewStyle => ({
+  borderColor,
+  borderStyle: 'dashed',
+  borderWidth: DASH_WIDTH,
+})
 
 export const CalendarDay = ({ date, marking, onPress }: Props) => {
   const { calendar: c } = useColor()
@@ -41,9 +50,9 @@ export const CalendarDay = ({ date, marking, onPress }: Props) => {
   const fill = {
     confirmed: { backgroundColor: c.confirmed },
     likelyStart: { backgroundColor: c.ringCenter, borderColor: c.ring, borderWidth: 3 },
-    split: { backgroundColor: c.ovulationWash },
-    possiblePeriod: { backgroundColor: c.periodWash },
-    ovulation: { backgroundColor: c.ovulationWash },
+    split: { ...dashed(c.ring), backgroundColor: c.ovulationWash },
+    possiblePeriod: { ...dashed(c.ring), backgroundColor: c.periodWash },
+    ovulation: { ...dashed(c.ovulationBorder), backgroundColor: c.ovulationWash },
     plain: {},
   }[look]
   const textColor = {

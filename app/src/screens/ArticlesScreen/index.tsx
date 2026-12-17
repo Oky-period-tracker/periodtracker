@@ -18,19 +18,19 @@ const ArticlesScreen: ScreenComponent<'Articles'> = ({ navigation, route }) => {
   const { backgroundColor, palette } = useColor()
   const { query, setQuery, articleIds } = useEncyclopedia()
 
-  const subcategoryId = route.params.subcategoryId
+  const { subcategoryId, articleId: onlyArticleId } = route.params
   const subcategory = useSelector((s) => subCategoryByIDSelector(s, subcategoryId))
 
   const allArticles = useSelector(articlesSelector)
 
   const articles = React.useMemo(() => {
     return subcategory?.articles.reduce<Article[]>((acc, articleId) => {
-      if (articleIds.includes(articleId)) {
+      if (articleIds.includes(articleId) && (!onlyArticleId || articleId === onlyArticleId)) {
         acc.push(allArticles.byId[articleId])
       }
       return acc
     }, [])
-  }, [subcategory, articleIds, allArticles])
+  }, [subcategory, articleIds, allArticles, onlyArticleId])
 
   React.useLayoutEffect(() => {
     // Set Screen title

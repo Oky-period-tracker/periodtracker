@@ -10,9 +10,10 @@ describe('localRange (the phone calculates for itself)', () => {
   })
 
   it('regular cycles narrow the range', () => {
-    const r = localRange(29, [29, 29, 29, 29, 29, 29])
-    // variance (6 * 0 + 3 * 9) / 9 = 3 -> sd 1.73
-    expect(r.cycle!.upper - 29).toBeCloseTo(Math.sqrt(3))
+    // spread (3 * 3 + 6 * 0) / 9 = 1
+    expect(localRange(29, [29, 29, 29, 29, 29, 29])).toEqual({
+      cycle: { mean: 29, lower: 28, upper: 30 },
+    })
   })
 
   it('three or more cycles that vary too much: the message instead of a range', () => {
@@ -21,6 +22,37 @@ describe('localRange (the phone calculates for itself)', () => {
 
   it('fewer than three cycles that vary a lot: the generic range, capped at ± 3', () => {
     expect(localRange(30, [22, 38])).toEqual({ cycle: { mean: 30, lower: 27, upper: 33 } })
+  })
+})
+
+// The test cases of the 13 Dec brief, phone column
+describe('agreed range on the phone', () => {
+  it.each([
+    ['regular', [30, 30, 29, 31, 30, 30], 30, 1],
+    ['medium variability (spread 3.1)', [27, 33, 30, 26, 34, 30], 30, 3],
+    ['six identical cycles', [28, 28, 28, 28, 28, 28], 28, 1],
+    ['one 18-day cycle', [29, 30, 18, 31, 30, 29], 29, 3],
+    ['one 38-day cycle', [29, 30, 38, 31, 30, 29], 31, 3],
+  ])('%s: a prediction', (_, cycles, mean, half) => {
+    const average = weightedMean(cycles)!
+    expect(localRange(average, cycles)).toEqual({
+      cycle: { mean, lower: mean - half, upper: mean + half },
+    })
+  })
+
+  it.each([
+    ['irregular', [21, 39, 24, 43, 30, 23], 30, 7],
+    ['one 39-day cycle (spread 3.55)', [29, 30, 39, 31, 30, 29], 31, 4],
+    ['one 75-day gap', [29, 30, 75, 31, 30, 29], 32, 7],
+  ])('%s: the message', (_, cycles, mean, half) => {
+    const average = weightedMean(cycles)!
+    expect(localRange(average, cycles)).toEqual({ cycle: null, irregular: true })
+    // The same range without the cap, as the simulator shows it
+    expect(localRange(average, cycles, Infinity).cycle).toEqual({
+      mean,
+      lower: mean - half,
+      upper: mean + half,
+    })
   })
 })
 

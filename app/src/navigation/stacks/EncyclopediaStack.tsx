@@ -8,6 +8,7 @@ export type EncyclopediaStackParamList = {
   Encyclopedia: undefined
   Articles: {
     subcategoryId: string
+    articleId?: string // show only this article
   }
   Help: undefined
 }

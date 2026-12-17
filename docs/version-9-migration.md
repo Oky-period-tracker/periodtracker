@@ -7,6 +7,7 @@ Tick a line when it is done and checked.
 
 - Articles stay public in the CMS. The app shows only those allowed for the person's age.
 - The addresses of the API and the CMS are settings of each environment (`mobile/.env.dist`), never written in the code. No test accounts in production.
+- What differs between countries is in a country pack, outside the code: see `packs/README.md`. Private pictures never go in this repository.
 
 ## 1. Accounts through the API
 
@@ -26,8 +27,10 @@ Tick a line when it is done and checked.
 
 - [x] **Period history, avatar and background.** Version 8 saves them online in one block (`/account/replace-store`), and saving replaces the whole block. Version 9 uses `/account/preferences` instead, which changes only the avatar and the background.
 - [ ] **Avatars that version 8 does not have.** Both versions use the same avatar field, and version 8 crashes on an avatar it does not have. A country that adds one in version 9 must first add it to its version 8, or wait until nobody uses version 8 any more.
-- [ ] **Avatars of each country.** Every country can have its own. Replace the list in `mobile/src/ui/avatars.ts`, with the same ids as in its version 8, so people keep their avatar.
-- [ ] **Backgrounds of each country.** In version 8 they come from the same country files as the avatars. Version 9 has a fixed list of four: decide if countries need their own.
+- [ ] **Avatars of each country.** Every country can have its own. Each country puts its list in `data/avatars.json` of its own pack, with the same ids as in its version 8, so people keep their avatar.
+- [x] **Pictures of the avatars.** They come from `assets/avatars/` in the country pack. An avatar without a picture is a coloured figure.
+- [ ] Check the pictures on a real iPhone and a real Android phone: each draws SVG files in its own way.
+- [ ] **Backgrounds of each country.** In version 8 they come from the same country files as the avatars. In version 9 a country pack can replace the pictures, but the list of four is fixed: decide if countries need their own list.
 - [x] **Two phones.** Version 9 sends only what changed, so a change on one phone does not undo the others.
 - [ ] **Period history, calendar.** When version 9 gets its calendar, it must read and save the history without losing what version 8 stored.
 - [x] **Country and province.** `/account/edit-info` now saves them. Version 8 does not send them, and then they stay as they were.

@@ -2,7 +2,7 @@
 export type Gender = 'Female' | 'Male' | 'Other' | 'Prefer not to say'
 /** The values the API accepts. The screens show "City or town" and "Village". */
 export type Location = 'Urban' | 'Rural'
-/** One of the avatars of this country: see ui/avatars.ts */
+/** One of the avatars of this country: see data/avatars.json in its pack */
 export type AvatarId = string
 /** The backgrounds of the app. */
 export type ThemeId = 'village' | 'hills' | 'mosaic' | 'desert'

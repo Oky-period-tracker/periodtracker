@@ -1,11 +1,17 @@
+import avatarPictures from '@oky/pack/avatarPictures'
+import { Image } from 'expo-image'
 import Svg, { Circle, Path } from 'react-native-svg'
 
 import type { AvatarId } from '../core/accounts/types'
 import { avatars } from './avatars'
 import { colors } from './theme'
 
-/** The picture of a friend. A placeholder until the real characters are added. */
+/** The picture of a friend, or a figure in its colour when the country pack has no picture. */
 export function Avatar({ id, size }: { id: AvatarId; size: number }) {
+  const picture = avatarPictures[id]
+  if (picture) {
+    return <Image source={picture} contentFit="contain" style={{ width: size, height: size }} />
+  }
   return <Figure color={avatars.find((avatar) => avatar.id === id)?.color} size={size} />
 }
 

@@ -97,9 +97,9 @@ describe('searching', () => {
 })
 
 test('links and pictures are taken out of the text', () => {
-  expect(splitText('Read link::https://okyapp.info now.\nimage::https://a.b/c.png')).toEqual([
+  expect(splitText('Read link::https://example.org now.\nimage::https://a.b/c.png')).toEqual([
     { type: 'text', value: 'Read' },
-    { type: 'link', value: 'https://okyapp.info' },
+    { type: 'link', value: 'https://example.org' },
     { type: 'text', value: 'now.' },
     { type: 'image', value: 'https://a.b/c.png' },
   ])

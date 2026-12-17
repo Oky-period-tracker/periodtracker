@@ -241,13 +241,13 @@ test('a link in an article opens the browser', async () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no browser'))
   const articles = fakeArticles()
   articles.download.mockResolvedValue(
-    parseArticles([item('a', { article_text: 'Read link::https://okyapp.info' })]),
+    parseArticles([item('a', { article_text: 'Read link::https://example.org' })]),
   )
   await openEncyclopedia(articles)
   await press('Puberty')
   await press('Body changes')
-  await userEvent.press(await screen.findByRole('link', { name: 'https://okyapp.info' }))
-  expect(openURL).toHaveBeenCalledWith('https://okyapp.info')
+  await userEvent.press(await screen.findByRole('link', { name: 'https://example.org' }))
+  expect(openURL).toHaveBeenCalledWith('https://example.org')
 })
 
 test('the next person does not see the last search', async () => {

@@ -1,6 +1,6 @@
 const { getDefaultConfig } = require('expo/metro-config')
 
-const CMS_URL = process.env.EXPO_PUBLIC_API_BASE_CMS_URL || 'https://cms-dev.okyapp.info'
+const CMS_URL = process.env.EXPO_PUBLIC_API_BASE_CMS_URL
 
 const config = getDefaultConfig(__dirname)
 

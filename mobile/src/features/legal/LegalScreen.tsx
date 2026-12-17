@@ -5,7 +5,7 @@ import { startFrom } from '../../navigation/startFrom'
 import { AppText } from '../../ui/AppText'
 import { Card } from '../../ui/Card'
 import { ScreenLayout } from '../../ui/ScreenLayout'
-// Copy of cms.okyapp.info/mobile/{terms-and-conditions,privacy-policy}/{en,fr}, readable offline
+// Copy of /mobile/{terms-and-conditions,privacy-policy}/{en,fr} in the CMS, readable offline
 import legal from './legal.json'
 
 type Props = StaticScreenProps<{ document: 'terms' | 'privacy' }>

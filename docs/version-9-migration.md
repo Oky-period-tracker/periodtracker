@@ -6,7 +6,7 @@ Tick a line when it is done and checked.
 ## Decisions
 
 - Articles stay public in the CMS. The app shows only those allowed for the person's age.
-- Development uses `api-dev.okyapp.info` and `cms-dev.okyapp.info`. No test accounts in production.
+- The addresses of the API and the CMS are settings of each environment (`mobile/.env.dist`), never written in the code. No test accounts in production.
 
 ## 1. Accounts through the API
 

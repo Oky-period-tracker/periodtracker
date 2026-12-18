@@ -4,6 +4,9 @@
 import _ from 'lodash'
 import moment, { Moment } from 'moment'
 import { PredictionState } from './PredictionState'
+import { cyclesKey } from './serverCache'
+import { MAX_UNMARKED_DAYS_IN_PERIOD } from './periodRules'
+import { weightedMean } from './localRange'
 
 export interface PredictionDayInfo {
   onPeriod: boolean
@@ -305,31 +308,39 @@ export class PredictionEngine {
     // what causes the app to crash on every subsequent render/launch, not just
     // once - since components read this same broken state on next app open.
     const stateSnapshot = this.state.toJSON ? this.state.toJSON() : null
+    let askedForPrediction = false
+    const askForPrediction = (flag: boolean) => {
+      askedForPrediction = true
+      return getPredictedCycles(flag)
+    }
     try {
       switch (type) {
         case 'adjust-mens-end':
-          this._adjustMenstruatingHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._adjustMenstruatingHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'start-next-cycle':
-          this._startedEarlyHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._startedEarlyHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'current-start-adjust':
-          this._adjustCurrentStartDateHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._adjustCurrentStartDateHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'history-start-adjust':
-          this._adjustHistoryStartDateHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._adjustHistoryStartDateHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'adjust-mens-end-history':
-          this._adjustMenstruatingHistoryHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._adjustMenstruatingHistoryHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'future-start-adjust':
-          this._adjustFutureStartDateHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._adjustFutureStartDateHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'adjust-future-mens-end':
-          this._adjustFutureMenstruatingHandler(inputDay, errorCallBack, getPredictedCycles)
+          this._adjustFutureMenstruatingHandler(inputDay, errorCallBack, askForPrediction)
           break
         case 'add-new-cycle-history':
-          this._addNewCycleInHistory(inputDay, errorCallBack, getPredictedCycles)
+          this._addNewCycleInHistory(inputDay, errorCallBack, askForPrediction)
+          break
+        case 'confirm-late-start':
+          this._lateStartHandler(inputDay, askForPrediction)
           break
         default:
           break
@@ -343,6 +354,22 @@ export class PredictionEngine {
       errorCallBack('something_went_wrong')
       this.listener(this.state)
       return
+    }
+    // The engine makes up a start only on launch, never during an edit: once an edit moves her
+    // current start, it is no longer the made-up one (so a later tap is not a late start)
+    if (
+      stateSnapshot &&
+      !moment(stateSnapshot.currentCycle.startDate).isSame(this.state.currentCycle.startDate, 'day')
+    ) {
+      this.state.currentCycle.autoStarted = false
+    }
+    // Some edit branches never ask the server, which would keep its answer for her old history
+    if (
+      !askedForPrediction &&
+      stateSnapshot &&
+      cyclesKey(stateSnapshot) !== cyclesKey(this.state.toJSON())
+    ) {
+      getPredictedCycles(true)
     }
     this.listener(this.state)
   }
@@ -376,6 +403,7 @@ export class PredictionEngine {
         const dayToCheck = this.state.currentCycle.startDate.clone().add(currentCycleLength, 'days')
         const completionDay = this.predictDay(dayToCheck).cycleStart
         this._cycleCompletion(completionDay, null)
+        this.state.currentCycle.autoStarted = true
         return
       }
       const numberOfCyclesAheadOfCurrent = Math.ceil(
@@ -395,6 +423,7 @@ export class PredictionEngine {
         ) {
           const completionDay = this.predictDay(dayToCheck).cycleStart
           this._cycleCompletion(completionDay, numberOfCyclesAheadOfCurrent)
+          this.state.currentCycle.autoStarted = true
         } else {
           this.state.currentCycle = {
             startDate: moment(tempCurrentCycle.cycleStart),
@@ -430,7 +459,7 @@ export class PredictionEngine {
     }
 
     // MARK:- Check if selected date is after period days of currentcycle
-    if (daysFromStart - this.state.currentCycle.periodLength >= 2) {
+    if (daysFromStart - this.state.currentCycle.periodLength > MAX_UNMARKED_DAYS_IN_PERIOD) {
       // MARK:- Add new cycle as current cycle and current cycle will be shifted to history array
       const newHistoryCyle = {
         cycleStartDate: this.state.currentCycle.startDate,
@@ -505,7 +534,7 @@ export class PredictionEngine {
       }
     }
     // MARK:- If user is trying to set no the 1st period day of current cycle and there is no history
-    if (daysFromStart - this.state.currentCycle.periodLength < 2) {
+    if (daysFromStart - this.state.currentCycle.periodLength <= MAX_UNMARKED_DAYS_IN_PERIOD) {
       if (daysFromStart < 0) {
         const updateExistingCurrentCycle = {
           startDate: this.state.currentCycle.startDate.clone().add(1, 'days'),
@@ -694,7 +723,7 @@ export class PredictionEngine {
       const daysFromCurrentCycle = inputDay.diff(this.state.currentCycle.startDate, 'days')
       if (
         daysFromCurrentCycle >= -4 &&
-        daysFromInputToCloset - this.state.history[0].periodLength >= 2
+        daysFromInputToCloset - this.state.history[0].periodLength > MAX_UNMARKED_DAYS_IN_PERIOD
       ) {
         const updateLastHistoryCycle = {
           cycleStartDate: this.state.history[0].cycleStartDate,
@@ -714,7 +743,7 @@ export class PredictionEngine {
         getPredictedCycles(true)
         return
       }
-      if (daysFromInputToCloset - this.state.history[0].periodLength < 2) {
+      if (daysFromInputToCloset - this.state.history[0].periodLength <= MAX_UNMARKED_DAYS_IN_PERIOD) {
         // If there is no day left between last history period cycle and current cyle, then remove last history cylce and update current cycle
 
         if (inputDay.diff(this.state.currentCycle.startDate, 'days') >= 0) {
@@ -785,7 +814,7 @@ export class PredictionEngine {
     ///// --------- selected date is after 1st entery of period in
     if (daysFromInputToCloset > 0) {
       // MARK:-To shift period start day --- If they mark a day up to 4 days before their period is due to start as a period day, then their whole period shifts and starts on that day, Example: period 1st to 4th Feb, they tap on 28th, then their period is moved to 28th till 31st Jan
-      if (daysFromNextCycle >= -4 && daysFromInputToCloset - periodLengthOfClosestCycle >= 2) {
+      if (daysFromNextCycle >= -4 && daysFromInputToCloset - periodLengthOfClosestCycle > MAX_UNMARKED_DAYS_IN_PERIOD) {
         const tempHistoryArr = [...this.state.history]
         const updateNextHistoryCycle = {
           cycleStartDate: inputDay,
@@ -805,8 +834,8 @@ export class PredictionEngine {
         return
       }
 
-      // MARK:- To start a new period --- If they mark a period day three days after their period ended, they will need to manually fill in their period days in between. By default we assume its a new period unless they fill in the days in between. Example: period 1st to 4th Feb, they mark 7th as period, they will need to fill in the 5th and 6th as period days as they don’t fill in automatically.
-      if (daysFromInputToCloset - periodLengthOfClosestCycle >= 2) {
+      // MARK:- To start a new period --- If they mark a period day more than MAX_UNMARKED_DAYS_IN_PERIOD days after their period ended, it is a new period. Example: period 1st to 4th Feb, they mark 9th as period, a new period starts on the 9th.
+      if (daysFromInputToCloset - periodLengthOfClosestCycle > MAX_UNMARKED_DAYS_IN_PERIOD) {
         const tempHistoryArr = [...this.state.history]
         const newHistoryEntry = {
           cycleStartDate: inputDay,
@@ -835,8 +864,8 @@ export class PredictionEngine {
         getPredictedCycles(true)
         return
       }
-      // MARK:- To extend the period --- If they mark a day as a period day, two days after the period ended. Their period will be extended. Example: period 1st to 4th Feb, they mark 6th as period, the 5th will become a period day
-      if (daysFromInputToCloset - periodLengthOfClosestCycle < 2) {
+      // MARK:- To extend the period --- If they mark a period day at most MAX_UNMARKED_DAYS_IN_PERIOD days after their period ended, their period is extended. Example: period 1st to 4th Feb, they mark 8th as period, the 5th to 7th become period days
+      if (daysFromInputToCloset - periodLengthOfClosestCycle <= MAX_UNMARKED_DAYS_IN_PERIOD) {
         const tempHistoryArr = [...this.state.history]
         // MARK:- If there is gap between selected day and the next cycle start day. Ex. period 1st to 4th feb and next cycle starts on 8th feb. User selects 6th feb, then period will be extended till 6th and if user manually fills 7th as period then next cycle will be merged else will be considered 2 . separate cycles
         if (
@@ -914,6 +943,12 @@ export class PredictionEngine {
         this.state.currentCycle.startDate = inputDay
         this.state.currentCycle.cycleLength += -daysFromStart
         this.state.currentCycle.periodLength += -daysFromStart
+        // The previous cycle now ends the day before, as in the move-forward branch below
+        this.state.history[0] = {
+          ...this.state.history[0],
+          cycleEndDate: inputDay.clone().subtract(1, 'days'),
+          cycleLength: inputDay.diff(this.state.history[0].cycleStartDate, 'days'),
+        }
       } else {
         if (
           inputDay.diff(this.state.history[0].cycleStartDate, 'days') -
@@ -984,6 +1019,7 @@ export class PredictionEngine {
   }
 
   private async _cycleCompletion(completionDate, getPredictedCycles) {
+    this.state.currentCycle.autoStarted = false
     const adjustedCycleLength = completionDate.diff(this.state.currentCycle.startDate, 'days')
     this.state.history.unshift({
       cycleStartDate: this.state.currentCycle.startDate,
@@ -997,19 +1033,42 @@ export class PredictionEngine {
       arrayAverage(this.state.smartPrediction.circularPeriodLength.toarray()),
     )
     this.state.currentCycle.periodLength = this.state.smartPrediction.smaPeriodLength
-    // ignores irregular entries in the smart Prediction
-    if (adjustedCycleLength > 15) {
+    // Unusual intervals count less (Annex A) rather than being replaced by 28 (brief 4.6);
+    // a length that is not a positive number (unreadable start date) is left out
+    if (adjustedCycleLength > 0) {
       this.state.smartPrediction.circularCycleLength.push(adjustedCycleLength)
-    } else {
-      this.state.smartPrediction.circularCycleLength.push(28)
     }
     this.state.smartPrediction.smaCycleLength = Math.round(
-      arrayAverage(this.state.smartPrediction.circularCycleLength.toarray()),
+      weightedMean(this.state.smartPrediction.circularCycleLength.toarray()) ?? 28,
     )
 
     this.state.currentCycle.cycleLength = this.state.smartPrediction.smaCycleLength
     // TODO: this is sometimes null ?
     getPredictedCycles?.(true)
+  }
+
+  // The engine started the current cycle by itself when her period was late, and she has now
+  // confirmed a later day: undo the made-up cycle and complete the real one on that day.
+  private _lateStartHandler(inputDay, getPredictedCycles) {
+    // No made-up cycle left to undo (her history was replaced since): just start the real one
+    if (!this.state.history.length) {
+      this._cycleCompletion(moment(inputDay).startOf('day'), getPredictedCycles)
+      return
+    }
+    const previous = this.state.history.shift()
+    // Undo the auto-start's push; a buffer rebuilt since then can be empty
+    for (const buffer of [
+      this.state.smartPrediction.circularCycleLength,
+      this.state.smartPrediction.circularPeriodLength,
+    ]) {
+      if (buffer.size() > 0) buffer.pop()
+    }
+    this.state.currentCycle = {
+      startDate: previous.cycleStartDate,
+      periodLength: previous.periodLength,
+      cycleLength: previous.cycleLength,
+    }
+    this._cycleCompletion(moment(inputDay).startOf('day'), getPredictedCycles)
   }
 
   // +=+=+=+=+==+=+=+=+= History Adjust Methods +=+=+=+=+=+=+=+=++=+=+=+=+=+=+=+==+=+=+=+=+

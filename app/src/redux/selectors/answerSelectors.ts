@@ -71,14 +71,17 @@ export const verifyPeriodDaySelectorWithDate = (state: ReduxState, date: Moment)
   return answers.verifiedDates[toShortISO(date)] || {}
 }
 
+// One empty object, so useSelector does not see a new value (and re-render) on every dispatch
+const NO_ANSWERS = {}
+
 export const allCardAnswersSelector = (state: ReduxState) => {
   const userId = state.auth?.user?.id
-  if (!userId) return {}
+  if (!userId) return NO_ANSWERS
 
   const answers = s(state)?.[userId]
-  if (!answers) return {}
+  if (!answers) return NO_ANSWERS
 
-  return answers.verifiedDates || {}
+  return answers.verifiedDates || NO_ANSWERS
 }
 
 export const notesAnswerSelector = (

@@ -20,6 +20,7 @@ export type AuthStackParamList = {
   Encyclopedia: undefined
   Articles: {
     subcategoryId: string
+    articleId?: string
   }
   Help: undefined
 }

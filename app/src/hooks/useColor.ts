@@ -48,6 +48,8 @@ export type CalendarColors = {
   periodWash: string
   periodText: string
   ovulationWash: string
+  ovulationBorder: string
+  action: string // buttons of the prediction update pop-up and the info button
   ovulationText: string
   dayText: string
   todayDot: string
@@ -219,9 +221,11 @@ export const calendarColors: Record<ColorSchemeName, CalendarColors> = {
     periodWash: '#F9D2E3',
     periodText: '#B8336F',
     ovulationWash: '#CDEAF5',
+    ovulationBorder: '#2E8FD0',
+    action: '#2B5F8A',
     ovulationText: '#1D6A9A',
     dayText: '#4A5260',
-    todayDot: '#4A5260',
+    todayDot: '#F28A22',
     monthTitle: '#F28A22',
     weekday: '#9AA1AC',
     messageBackground: '#F1F2F4',
@@ -238,9 +242,11 @@ export const calendarColors: Record<ColorSchemeName, CalendarColors> = {
     periodWash: '#5C2141',
     periodText: '#FFC2DD',
     ovulationWash: '#163E52',
+    ovulationBorder: '#5FB4E5',
+    action: '#2B5F8A',
     ovulationText: '#B5E2F7',
     dayText: '#E7EAF0',
-    todayDot: '#E7EAF0',
+    todayDot: '#F28A22',
     monthTitle: '#F28A22',
     weekday: '#8C93A0',
     messageBackground: '#2A2A30',

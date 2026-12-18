@@ -46,6 +46,15 @@ describe('detectPeriodClusters', () => {
     expect(clusters[0].length).toBe(3)
   })
 
+  it('counts 1 and 5 Jan as one period, 1 and 6 Jan as two', () => {
+    const day = { periodDay: true, utcDateTime: '' }
+    const one = detectPeriodClusters({ '20250101': day, '20250105': day })
+    expect(one).toHaveLength(1)
+    expect(one[0].length).toBe(5)
+    const two = detectPeriodClusters({ '20250101': day, '20250106': day })
+    expect(two).toHaveLength(2)
+  })
+
   it('splits clusters when the gap exceeds the threshold', () => {
     const verified = makePeriods({
       firstStart: '20250101',
@@ -107,15 +116,31 @@ describe('shouldReconcileHistory and reconcileHistoryWithVerifiedDates', () => {
         circularCycleLength: [],
         smaPeriodLength: 5,
         smaCycleLength: 30,
+        onboardingCycleLength: 35,
       },
       futurePredictionStatus: true,
       history: [],
       actualCurrentStartDate: null,
     }
     expect(shouldReconcileHistory(sparseState, verified)).toBe(true)
+    expect(
+      reconcileHistoryWithVerifiedDates(
+        { ...sparseState, smartPrediction: { ...sparseState.smartPrediction, learnedFrom: '2025-10-28:30' } },
+        verified,
+      )?.smartPrediction.learnedFrom,
+    ).toBe('2025-10-28:30')
+    // Saved before learnedFrom existed: fall back to the cycles the last answer was based on
+    const range = { mean: 30, lower: 27, upper: 33, useBaseline: false, samplesTrained: 4, basedOn: ['2025-10-28:30'] }
+    expect(
+      reconcileHistoryWithVerifiedDates(
+        { ...sparseState, smartPrediction: { ...sparseState.smartPrediction, serverRange: range } },
+        verified,
+      )?.smartPrediction.learnedFrom,
+    ).toBe('2025-10-28:30')
 
     const rebuilt = reconcileHistoryWithVerifiedDates(sparseState, verified)
     expect(rebuilt).not.toBeNull()
+    expect(rebuilt?.smartPrediction.onboardingCycleLength).toBe(35)
     if (!rebuilt) return
     expect(rebuilt.history).toHaveLength(11)
     expect(rebuilt.currentCycle.startDate.format('YYYYMMDD')).toBe('20251127')
@@ -129,6 +154,16 @@ describe('shouldReconcileHistory and reconcileHistoryWithVerifiedDates', () => {
   it('does not rebuild with fewer than two clusters', () => {
     const verified = { '20250101': { periodDay: true }, '20250102': { periodDay: true } }
     expect(buildPredictionFromVerifiedDates(verified)).toBeNull()
+  })
+
+  it('averages her last six cycles weighted by Annex A, so a long gap barely moves it', () => {
+    // Period starts 1 Jan, 29 Jan, 26 Feb and 6 Jun: cycles of 28, 28 and 100 days
+    const verified = Object.fromEntries(
+      ['20260101', '20260129', '20260226', '20260606'].map((d) => [d, { periodDay: true, utcDateTime: '' }]),
+    )
+    const rebuilt = buildPredictionFromVerifiedDates(verified)
+    // (28 + 28 + 0.05 * 100) / 2.05 = 29.8; the plain average would be 52
+    expect(rebuilt?.smartPrediction.smaCycleLength).toBe(30)
   })
 
   it('preserves engine flags from the existing state', () => {

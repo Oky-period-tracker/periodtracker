@@ -22,6 +22,8 @@ import { CalendarDay } from '../../components/CalendarDay'
 import { useCalendarMarks } from '../../hooks/useCalendarMarks'
 import { PredictionMessage } from './PredictionMessage'
 import { CalendarLegend } from './CalendarLegend'
+import { MonthHeader } from './MonthHeader'
+import { PredictionUpdateModal } from '../../components/PredictionUpdateModal'
 
 LocaleConfig.locales = {
   ...LocaleConfig.locales,
@@ -46,6 +48,7 @@ const CalendarScreen: ScreenComponent<'Calendar'> = ({ navigation }) => {
   const [choiceModalVisible, toggleChoiceModalVisible] = useToggle()
   const [dayModalVisible, toggleDayModal] = useToggle()
   const [pendingDayModal, setPendingDayModal] = useState(false)
+  const [infoVisible, toggleInfoVisible] = useToggle()
 
   const [message, setMessage] = React.useState('')
   const { handleDayModalResponse, initPeriodDatesIfEmpty } = usePeriodDateUpdate()
@@ -102,11 +105,20 @@ const CalendarScreen: ScreenComponent<'Calendar'> = ({ navigation }) => {
   const messageOpacity = message ? 1 : 0
 
   const theme: CalendarProps['theme'] = {
-    monthTextColor: calendar.monthTitle,
-    textMonthFontSize: 26,
-    textMonthFontWeight: 'bold',
     textSectionTitleColor: calendar.weekday,
     calendarBackground: backgroundColor,
+    // @ts-expect-error the library's types leave out its stylesheet overrides
+    'stylesheet.calendar.header': {
+      // Room for the month name and the info button on small phones; arrows keep their hitSlop
+      header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 6,
+      },
+      headerContainer: { flexDirection: 'row', flexShrink: 1 },
+      arrow: { padding: 4 },
+    },
   }
 
   return (
@@ -129,6 +141,12 @@ const CalendarScreen: ScreenComponent<'Calendar'> = ({ navigation }) => {
             theme={theme}
             enableSwipeMonths
             hideExtraDays
+            renderHeader={(month) => (
+              <MonthHeader
+                month={month?.toString('MMMM yyyy') ?? ''}
+                onInfoPress={toggleInfoVisible}
+              />
+            )}
             renderArrow={(direction: 'left' | 'right') => {
               return (
                 <DisplayButton style={styles.arrowButton}>
@@ -160,6 +178,8 @@ const CalendarScreen: ScreenComponent<'Calendar'> = ({ navigation }) => {
             </TouchableOpacity>
           </View>
         </Modal>
+
+        <PredictionUpdateModal visible={infoVisible} onClose={toggleInfoVisible} />
 
         <DayModal
           data={dataEntry}

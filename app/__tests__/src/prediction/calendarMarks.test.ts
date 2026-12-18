@@ -71,9 +71,15 @@ describe('possible period days (brief §6.4)', () => {
     expect(d['2026-10-05']).toEqual(['possiblePeriod'])
   })
 
+  it('Yes on 1 and 5 Oct is one period: 2 to 4 Oct are filled back in', () => {
+    const d = kinds({ confirmedDays: ['2026-10-01', '2026-10-05'] })
+    expect(d['2026-10-02']).toEqual(['possiblePeriod'])
+    expect(d['2026-10-04']).toEqual(['possiblePeriod'])
+  })
+
   it('a gap wider than maxGapDays starts a new episode; only the last is filled', () => {
-    const d = kinds({ confirmedDays: ['2026-10-03', '2026-10-06'] })
-    expect(d['2026-10-04']).toBeUndefined()
+    const d = kinds({ confirmedDays: ['2026-10-01', '2026-10-06'] })
+    expect(d['2026-10-02']).toBeUndefined()
     expect(d['2026-10-07']).toEqual(['possiblePeriod'])
     expect(d['2026-10-08']).toEqual(['possiblePeriod'])
   })
@@ -138,6 +144,13 @@ describe('prediction (direction paper Annex B)', () => {
     const all = Object.values(m.days).flat()
     expect(all).not.toContain('likelyStart')
     expect(all).not.toContain('ovulation')
+    expect(m.days['2026-10-04']).toEqual(['possiblePeriod'])
+  })
+
+  it('irregular (brief §6.6): paused, only her period days remain', () => {
+    const m = buildCalendarMarks({ ...base, ...annexB, cycle: null, irregular: true })
+    expect(m.status).toEqual({ kind: 'paused' })
+    expect(Object.values(m.days).flat()).not.toContain('ovulation')
     expect(m.days['2026-10-04']).toEqual(['possiblePeriod'])
   })
 

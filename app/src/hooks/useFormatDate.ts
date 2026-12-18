@@ -37,10 +37,13 @@ export const useFormatDate = () => {
     return `${date.format('DD')} ${monthName} ${momentDate.format('YYYY')}`
   }
 
-  // `D MMMM` with the month name in her language
+  // A day with its month in her language, e.g. "5 January", "5 января", "5 de enero"
   const formatDayFullMonth = (date: string) => {
     const momentDate = moment(date)
-    return `${momentDate.date()} ${translations.monthNames[momentDate.month()]}`
+    const months = translations.monthNamesInDate ?? translations.monthNames
+    return (translations.dayMonthFormat ?? '{day} {month}')
+      .replace('{day}', `${momentDate.date()}`)
+      .replace('{month}', months[momentDate.month()])
   }
 
   return { formatMomentDayMonth, formatMonthYear, formatDayMonthYear, formatDayFullMonth }

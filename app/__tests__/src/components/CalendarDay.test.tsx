@@ -33,9 +33,22 @@ describe('CalendarDay', () => {
     )
   })
 
-  it('today shows a dot', () => {
+  it.each([
+    ['possiblePeriod', c.ring],
+    ['ovulation', c.ovulationBorder],
+  ] as const)('%s: dashed border, unlike confirmed and most likely days', (kind, borderColor) => {
+    render(<CalendarDay date={date} marking={{ kinds: [kind] }} />)
+    expect(circle()).toMatchObject({ borderStyle: 'dashed', borderColor })
+    screen.rerender(<CalendarDay date={date} marking={{ kinds: ['likelyStart'] }} />)
+    expect(circle().borderStyle).toBeUndefined()
+    screen.rerender(<CalendarDay date={date} marking={{ kinds: ['confirmed'] }} />)
+    expect(circle().borderStyle).toBeUndefined()
+  })
+
+  it('today shows an orange dot', () => {
     render(<CalendarDay date={date} marking={{ isToday: true }} />)
-    expect(screen.getByTestId('calendar-day-today-dot')).toBeTruthy()
+    const dot = StyleSheet.flatten(screen.getByTestId('calendar-day-today-dot').props.style)
+    expect(dot.backgroundColor).toBe('#F28A22')
   })
 
   it('uses the given accessibility label and reports presses', () => {

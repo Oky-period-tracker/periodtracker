@@ -19,6 +19,8 @@ export interface AppState {
   // Drives the auth screen into the onboarding flow for the new account's store, and survives the
   // store-switch remount that signup performs.
   onboardingPending: boolean
+  // The "how Oky predicts" pop-up was closed, or the account is newer than the update it explains
+  predictionUpdateSeen: boolean
   isTutorialOneActive: boolean
   isTutorialTwoActive: boolean
   isCustomAvatarTutorialActive: boolean
@@ -51,6 +53,7 @@ const initialState: AppState = {
   locale: initialLocale,
   hasOpened: false,
   onboardingPending: false,
+  predictionUpdateSeen: false,
   isTutorialOneActive: true,
   isTutorialTwoActive: true,
   isCustomAvatarTutorialActive: true,
@@ -121,6 +124,13 @@ export function appReducer(state = initialState, action: Actions | RehydrateActi
       return {
         ...state,
         onboardingPending: action.payload.onboardingPending,
+        // Only accounts that existed before the update are told what changed
+        predictionUpdateSeen: action.payload.onboardingPending || state.predictionUpdateSeen,
+      }
+    case 'SET_PREDICTION_UPDATE_SEEN':
+      return {
+        ...state,
+        predictionUpdateSeen: true,
       }
     case 'SET_TUTORIAL_ONE_ACTIVE':
       return {

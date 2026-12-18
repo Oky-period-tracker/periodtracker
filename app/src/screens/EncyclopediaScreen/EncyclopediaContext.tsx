@@ -18,6 +18,7 @@ export type EncyclopediaContext = {
   categoryIds: string[]
   subcategoryIds: string[]
   articleIds: string[]
+  moderatedArticles: ArticleWithParentIds[] // live and allowed for her, search ignored
   selectedCategoryIds: string[]
   setSelectedCategoryIds: React.Dispatch<React.SetStateAction<string[]>>
   filteredCategoryIds: string[]
@@ -37,6 +38,7 @@ const defaultValue: EncyclopediaContext = {
   categoryIds: [],
   subcategoryIds: [],
   articleIds: [],
+  moderatedArticles: [],
   selectedCategoryIds: [],
   setSelectedCategoryIds: () => {},
   filteredCategoryIds: [],
@@ -108,6 +110,7 @@ export const EncyclopediaProvider = ({ children }: React.PropsWithChildren) => {
         categoryIds,
         subcategoryIds,
         articleIds,
+        moderatedArticles,
         videos,
         selectedVideoId,
         setSelectedVideoId,

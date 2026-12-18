@@ -4,10 +4,10 @@ import { legendKeys, messageText } from '../../../src/screens/CalendarScreen/cal
 const en: Record<string, string> = {
   calendar_msg_none_title: 'Tell us when your period starts.',
   calendar_msg_none_body: 'Tap the day it started.',
-  calendar_msg_paused_title: 'Your cycles are changing a lot right now. That’s normal.',
-  calendar_msg_paused_body: 'I can’t tell you when your next period is coming yet. I’ll show it again when your cycles settle.',
-  calendar_msg_shown_title: 'Your period will most likely start on {likely}, but it could start any time between {start} and {end}.',
-  calendar_msg_shown_body: 'You could ovulate between {ovulationStart} and {ovulationEnd}. Oky can’t tell you when you are safe from pregnancy.',
+  calendar_msg_paused_title: 'The length of your cycles changes a lot. This is normal.',
+  calendar_msg_paused_body: 'We have paused your predictions. We can only provide predictions when cycles don’t change as much. We will start them again when we can.',
+  calendar_msg_shown_title: 'Your period will most likely start on {likely}, but it could start before or after that date.',
+  calendar_msg_shown_body: 'You could ovulate between {ovulationStart} and {ovulationEnd}.',
 }
 const t = (k: string) => en[k] ?? k
 const fmt = (iso: string) => iso.slice(5)
@@ -21,7 +21,7 @@ describe('messageText', () => {
   })
 
   it('paused', () => {
-    expect(messageText({ kind: 'paused' }, t, fmt).title).toMatch(/changing a lot/)
+    expect(messageText({ kind: 'paused' }, t, fmt).title).toMatch(/changes a lot/)
   })
 
   it('shown fills every placeholder', () => {
@@ -38,9 +38,9 @@ describe('messageText', () => {
       fmt,
     )
     expect(m.title).toBe(
-      'Your period will most likely start on 10-31, but it could start any time between 10-28 and 11-03.',
+      'Your period will most likely start on 10-31, but it could start before or after that date.',
     )
-    expect(m.body).toMatch(/^You could ovulate between 10-14 and 10-21\./)
+    expect(m.body).toBe('You could ovulate between 10-14 and 10-21.')
     expect(m.title + m.body).not.toMatch(/[{}]/)
   })
 })

@@ -471,6 +471,7 @@ export interface AppTranslations {
   prediction_update_next: string
   prediction_update_got_it: string
   prediction_update_learn_more: string
+  prediction_update_info_button: string // read aloud for the calendar's info button
   too_far_behind: string
   torrential: string
   track_regularly_cycle_updates: string

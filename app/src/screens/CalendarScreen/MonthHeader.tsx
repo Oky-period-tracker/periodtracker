@@ -23,7 +23,7 @@ export const MonthHeader = ({ month, onInfoPress }: { month: string; onInfoPress
         hitSlop={8}
         style={[styles.info, { backgroundColor: c.action }]}
         accessibilityRole="button"
-        accessibilityLabel={getAccessibilityLabel('info_button')}
+        accessibilityLabel={getAccessibilityLabel('prediction_update_info_button')}
       >
         <FontAwesome name="info" size={14} color="#FFFFFF" />
       </TouchableOpacity>

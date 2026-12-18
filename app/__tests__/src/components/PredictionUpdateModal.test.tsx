@@ -82,7 +82,7 @@ describe('PredictionUpdateModal', () => {
 
 it('every language has the pop-up strings', () => {
   const keys = Object.keys(en).filter((k) => k.startsWith('prediction_update_'))
-  expect(keys).toHaveLength(9)
+  expect(keys).toHaveLength(10)
   Object.values(appTranslations).forEach((t) =>
     keys.forEach((k) => expect(t[k as keyof typeof t]).toBeTruthy()),
   )

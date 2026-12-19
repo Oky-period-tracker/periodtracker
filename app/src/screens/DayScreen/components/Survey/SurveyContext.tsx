@@ -54,7 +54,10 @@ function reducer(state: SurveyState, action: Action): SurveyState {
         return state
       }
 
-      if (!state.consented && state.agree !== null) {
+      if (!state.consented) {
+        if (state.agree === null) {
+          return state
+        }
         if (!state.agree) {
           // User declined consent - finish immediately without showing the thank-you message
           return {
@@ -114,7 +117,7 @@ function reducer(state: SurveyState, action: Action): SurveyState {
     }
 
     case 'skip': {
-      if (!state.survey) {
+      if (!state.survey || !state.consented) {
         return state
       }
 

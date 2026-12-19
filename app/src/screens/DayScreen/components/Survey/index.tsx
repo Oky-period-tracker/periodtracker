@@ -31,8 +31,9 @@ export const Survey = () => {
 
   const question = state.consented ? currentQuestion.question : consentQuestion
 
+  const awaitingChoice = !state.consented && state.agree === null
   const isLastQuestion =
-    state.questionIndex === state.survey.questions.length - 1 && !state.hasAnsweredAll
+    state.consented && state.questionIndex === state.survey.questions.length - 1
 
   return (
     <View style={[styles.page, { backgroundColor }]}>
@@ -76,7 +77,12 @@ export const Survey = () => {
             <Vr />
           </>
         )}
-        <TouchableOpacity onPress={onConfirm} style={styles.button}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          disabled={awaitingChoice}
+          onPress={onConfirm}
+          style={[styles.button, awaitingChoice && styles.disabled]}
+        >
           <Text style={styles.buttonText}>
             {state.hasAnsweredAll ? 'end' : isLastQuestion ? 'submit' : 'confirm'}
           </Text>
@@ -131,6 +137,9 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     padding: 24,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   buttonText: {
     textAlign: 'center',

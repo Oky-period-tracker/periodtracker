@@ -109,6 +109,24 @@ describe('searching', () => {
 })
 
 describe('the age limit', () => {
+  test('explains when there are no articles for this age and updates after a profile edit', async () => {
+    const articles = fakeArticles()
+    articles.download.mockResolvedValue(parseArticles([item('older', { ageRestrictionLevel: 16 })]))
+    await openEncyclopedia(articles)
+    expect(await screen.findByText('There are no articles for your age yet.')).toBeTruthy()
+    expect(screen.queryByLabelText('Search the encyclopedia')).toBeNull()
+    expect(screen.queryByText(FAILED)).toBeNull()
+
+    await tab('Settings')
+    await press('Ari, Saved online · Edit my profile')
+    await pick('How old are you?', 'I am 16 years old')
+    await press('Save')
+    await heading('Settings')
+    await tab('Encyclopedia')
+    expect(await row('Puberty')).toBeTruthy()
+    expect(screen.getByLabelText('Search the encyclopedia')).toBeTruthy()
+  })
+
   test('hides articles, also from the search, until the person is old enough', async () => {
     await openEncyclopedia()
     await press('Puberty')

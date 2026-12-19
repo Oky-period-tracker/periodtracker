@@ -147,6 +147,19 @@ describe('the age limit', () => {
     expect(await row('For older readers, Puberty · Body changes')).toBeTruthy()
   })
 
+  test('a blank birth date only allows public articles in search', async () => {
+    await renderAsAri({
+      prepare: (accounts) => {
+        jest.spyOn(accounts, 'getDetails').mockResolvedValue({ dateOfBirth: '' })
+      },
+    })
+    await tab('Encyclopedia')
+    await search('older')
+    expect(await screen.findByText('Nothing found. Try another word.')).toBeTruthy()
+    await search('spots')
+    expect(await row('Why do I get spots?, Puberty · Body changes')).toBeTruthy()
+  })
+
   test('hides them when the age cannot be read', async () => {
     const articles = fakeArticles()
     await renderAsAri({

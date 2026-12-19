@@ -42,6 +42,20 @@ describe('reading the answer of the CMS', () => {
     expect(ids(parseArticles([...broken, item('c')]))).toEqual(['c'])
   })
 
+  test('only an explicit zero makes an article available to everybody', () => {
+    const invalid = ['16+', '', ' ', null, undefined, false, -1, 1.5, [], '1e1']
+    const articles = parseArticles([
+      item('public'),
+      item('zero', { ageRestrictionLevel: '0' }),
+      item('older', { ageRestrictionLevel: '16' }),
+      ...invalid.map((ageRestrictionLevel, i) => item(`bad-${i}`, { ageRestrictionLevel })),
+    ])
+
+    expect(ids(articlesForAge(articles))).toEqual(['public', 'zero'])
+    expect(ids(articlesForAge(articles, 15))).toEqual(['public', 'zero'])
+    expect(ids(articlesForAge(articles, 16))).toEqual(['public', 'zero', 'older'])
+  })
+
   test.each([[[]], [{}], [null], ['<html>'], [[{}]]])('refuses %j', (answer) => {
     expect(() => parseArticles(answer)).toThrow()
   })

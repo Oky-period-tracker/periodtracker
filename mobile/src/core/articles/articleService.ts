@@ -7,6 +7,7 @@ export const createArticleService = (options: CmsOptions): ArticleService =>
   createDownloadService({
     ...options,
     path: 'articles',
-    savedAs: 'articles-2',
+    // Older copies cannot distinguish unreadable age limits from an explicit zero.
+    savedAs: 'articles-3',
     parse: parseArticles,
   })

@@ -47,17 +47,17 @@ const initialState: SurveyState = {
   finished: false,
 }
 
+export const isAwaitingAnswer = (state: SurveyState) =>
+  state.consented ? !state.hasAnsweredAll && !state.answerDraft.trim() : state.agree === null
+
 function reducer(state: SurveyState, action: Action): SurveyState {
   switch (action.type) {
     case 'continue': {
-      if (!state.survey) {
+      if (!state.survey || isAwaitingAnswer(state)) {
         return state
       }
 
       if (!state.consented) {
-        if (state.agree === null) {
-          return state
-        }
         if (!state.agree) {
           // User declined consent - finish immediately without showing the thank-you message
           return {
@@ -124,6 +124,9 @@ function reducer(state: SurveyState, action: Action): SurveyState {
       const nextQuestionIndex = state.questionIndex + 1
 
       if (nextQuestionIndex >= state.survey.questions.length) {
+        if (!state.answers.length) {
+          return { ...state, finished: true }
+        }
         return {
           ...state,
           hasAnsweredAll: true,

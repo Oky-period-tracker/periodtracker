@@ -1,4 +1,5 @@
 import React from 'react'
+import { Alert } from 'react-native'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
@@ -51,6 +52,13 @@ function renderSurvey(questions = [question]) {
   return { store, onFinish, getContext: () => context }
 }
 
+function acceptSurvey(questions = [question]) {
+  const survey = renderSurvey(questions)
+  fireEvent.press(screen.getByText('Yes'))
+  fireEvent.press(screen.getByText('confirm'))
+  return survey
+}
+
 describe('Survey consent', () => {
   it('ignores continue and skip until a choice is made, including on a one-question survey', () => {
     const { store, getContext, onFinish } = renderSurvey()
@@ -67,7 +75,9 @@ describe('Survey consent', () => {
     const confirm = screen.getByText('confirm')
     fireEvent.press(confirm)
     expect(confirm).toBeDisabled()
+    expect(screen.getByHintText('select_option_button')).toBeDisabled()
     fireEvent.press(screen.getByText('Yes'))
+    expect(screen.queryByHintText('select_option_button')).toBeNull()
     fireEvent.press(screen.getByText('confirm'))
     expect(screen.getByText(question.question)).toBeTruthy()
     expect(store.getActions()).toEqual([])
@@ -82,9 +92,11 @@ describe('Survey consent', () => {
   })
 
   it('records the selected answer only after consent and submission', () => {
-    const { onFinish, store } = renderSurvey()
-    fireEvent.press(screen.getByText('Yes'))
-    fireEvent.press(screen.getByText('confirm'))
+    const { getContext, onFinish, store } = acceptSurvey()
+    fireEvent.press(screen.getByText('submit'))
+    expect(store.getActions()).toEqual([])
+    expect(screen.getByText('submit')).toBeDisabled()
+    act(() => getContext().dispatch({ type: 'continue' }))
     expect(store.getActions()).toEqual([])
     fireEvent.press(screen.getByText('Reading'))
     fireEvent.press(screen.getByText('submit'))
@@ -95,5 +107,59 @@ describe('Survey consent', () => {
     })
     fireEvent.press(screen.getByText('end'))
     expect(onFinish).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips a question after consent and records only the next answer', () => {
+    const { onFinish, store } = acceptSurvey([
+      question,
+      { ...question, id: 'second', question: 'Next?' },
+    ])
+    fireEvent.press(screen.getByText('skip'))
+    expect(screen.getByText('Next?')).toBeTruthy()
+    expect(onFinish).not.toHaveBeenCalled()
+    expect(store.getActions()).toEqual([])
+    fireEvent.press(screen.getByText('Drawing'))
+    fireEvent.press(screen.getByText('submit'))
+    expect(store.getActions()[0].payload.questions).toMatchObject([
+      { questionId: 'second', answer: 'Drawing' },
+    ])
+  })
+
+  it('allows skipping the only question without submitting an empty survey', () => {
+    const { onFinish, store } = acceptSurvey()
+    fireEvent.press(screen.getByText('skip'))
+    expect(onFinish).toHaveBeenCalledTimes(1)
+    expect(store.getActions()).toEqual([])
+  })
+
+  it('asks before submitting earlier answers when the last question is skipped', () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+    const { store } = acceptSurvey([question, { ...question, id: 'second', question: 'Next?' }])
+    fireEvent.press(screen.getByText('Reading'))
+    fireEvent.press(screen.getByText('confirm'))
+    fireEvent.press(screen.getByText('submit'))
+    expect(store.getActions()).toEqual([])
+    fireEvent.press(screen.getByText('skip'))
+    const buttons = alert.mock.calls[0]?.[2]
+    alert.mockRestore()
+    expect(store.getActions()).toEqual([])
+    expect(buttons?.[0]).toMatchObject({ text: 'cancel', style: 'cancel' })
+    expect(buttons?.[1].text).toBe('submit')
+    act(() => buttons?.[1].onPress?.())
+    expect(store.getActions()[0].payload.questions).toMatchObject([
+      { questionId: 'first', answer: 'Reading' },
+    ])
+  })
+
+  it('requires non-blank text for a free-text answer', () => {
+    const { store } = acceptSurvey([{ ...question, is_multiple: false, options: [] }])
+    const input = screen.getByDisplayValue('')
+    fireEvent.changeText(input, '   ')
+    fireEvent.press(screen.getByText('submit'))
+    expect(store.getActions()).toEqual([])
+    expect(screen.getByHintText('type_answer_placeholder')).toBeDisabled()
+    fireEvent.changeText(input, 'Reading')
+    fireEvent.press(screen.getByText('submit'))
+    expect(store.getActions()[0].payload.questions).toMatchObject([{ answer: 'Reading' }])
   })
 })

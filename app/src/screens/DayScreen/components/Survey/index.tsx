@@ -1,24 +1,22 @@
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import { Text } from '../../../../components/Text'
 import { Hr } from '../../../../components/Hr'
 import { SurveyConsent } from './SurveyConsent'
-import { useSurvey } from './SurveyContext'
+import { isAwaitingAnswer, useSurvey } from './SurveyContext'
 import { SurveyCollect } from './SurveyCollect'
 import { InfoButton } from '../../../../components/InfoButton'
 import { Vr } from '../../../../components/Vr'
 import { useColor } from '../../../../hooks/useColor'
+import { useTranslate } from '../../../../hooks/useTranslate'
 
 export const Survey = () => {
   const { state, dispatch } = useSurvey()
   const { palette, backgroundColor } = useColor()
+  const translate = useTranslate()
 
   const onConfirm = () => {
     dispatch({ type: 'continue' })
-  }
-
-  const onSkip = () => {
-    dispatch({ type: 'skip' })
   }
 
   const consentQuestion = 'will_you_answer_survey_questions'
@@ -31,9 +29,25 @@ export const Survey = () => {
 
   const question = state.consented ? currentQuestion.question : consentQuestion
 
-  const awaitingChoice = !state.consented && state.agree === null
+  const awaitingChoice = isAwaitingAnswer(state)
+  const hintKey =
+    state.consented && !currentQuestion.is_multiple
+      ? 'type_answer_placeholder'
+      : 'select_option_button'
   const isLastQuestion =
     state.consented && state.questionIndex === state.survey.questions.length - 1
+
+  const onSkip = () => {
+    const skip = () => dispatch({ type: 'skip' })
+    if (isLastQuestion && state.answers.length > 0) {
+      Alert.alert(translate('submit'), translate('are_you_sure'), [
+        { text: translate('cancel'), style: 'cancel' },
+        { text: translate('submit'), onPress: skip },
+      ])
+      return
+    }
+    skip()
+  }
 
   return (
     <View style={[styles.page, { backgroundColor }]}>
@@ -69,9 +83,9 @@ export const Survey = () => {
 
       <Hr />
       <View style={styles.buttons}>
-        {state.consented && !isLastQuestion && !state.hasAnsweredAll && (
+        {state.consented && !state.hasAnsweredAll && (
           <>
-            <TouchableOpacity onPress={onSkip} style={styles.button}>
+            <TouchableOpacity accessibilityRole="button" onPress={onSkip} style={styles.button}>
               <Text style={styles.buttonText}>{'skip'}</Text>
             </TouchableOpacity>
             <Vr />
@@ -79,6 +93,7 @@ export const Survey = () => {
         )}
         <TouchableOpacity
           accessibilityRole="button"
+          accessibilityHint={awaitingChoice ? translate(hintKey) : undefined}
           disabled={awaitingChoice}
           onPress={onConfirm}
           style={[styles.button, awaitingChoice && styles.disabled]}

@@ -5,15 +5,15 @@ import { avatarNames } from '../../resources/translations'
 import { getAsset } from '../../services/asset'
 import { useSelector } from '../../redux/useSelector'
 import {
-  currentAvatarSelector,
   currentUserSelector,
   cyclesNumberSelector,
+  savedAvatarSelector,
 } from '../../redux/selectors'
 import { useDispatch } from 'react-redux'
 import { setAvatarWithValidation } from '../../redux/actions'
 import { Text } from '../../components/Text'
 import { analytics } from '../../services/firebase'
-import { ScreenComponent } from '../../navigation/RootNavigator'
+import type { ScreenComponent, ScreenProps } from '../../navigation/RootNavigator'
 import { assets } from '../../resources/assets'
 import { useResponsive } from '../../contexts/ResponsiveContext'
 import { createAvatarScreenStyles } from './AvatarScreen.styles'
@@ -47,7 +47,7 @@ export default AvatarScreen
 interface AvatarSelectProps {
   onConfirm?: () => void
   onGoBack?: () => void
-  navigation?: any
+  navigation?: ScreenProps<'Avatar'>['navigation']
   isOnboarding?: boolean
 }
 
@@ -57,7 +57,7 @@ export const AvatarSelect = ({
   navigation,
   isOnboarding = false,
 }: AvatarSelectProps) => {
-  const currentAvatar = useSelector(currentAvatarSelector)
+  const currentAvatar = useSelector(savedAvatarSelector)
   const currentUser = useSelector(currentUserSelector)
   const dispatch = useDispatch()
   const { UIConfig, width } = useResponsive()

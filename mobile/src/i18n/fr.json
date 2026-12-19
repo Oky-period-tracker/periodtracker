@@ -160,6 +160,7 @@
   "nothingFound": "Aucun résultat. Essaie un autre mot.",
   "moreResults": "Voici les {count} premiers. Ajoute un mot pour trouver ta réponse.",
   "articlesLoading": "Chargement des articles…",
+  "noArticlesForAge": "Il n’y a pas encore d’articles pour ton âge.",
   "articlesFailed": "Connecte-toi à Internet pour charger les articles.",
 
   "legalLoading": "Chargement du texte…",

@@ -16,12 +16,18 @@ export function dateOfBirthFromAge(age: number, today: Date): string {
   return [year, month + 1, day].map((part) => String(part).padStart(2, '0')).join('-')
 }
 
-/** 36 stands for "older than 35", as in the list of ages */
-export function ageFromDateOfBirth(dateOfBirth: string, today: Date): number {
+/** Unknown for invalid or future dates. 36 stands for "older than 35", as in the list of ages. */
+export function ageFromDateOfBirth(dateOfBirth: string, today: Date): number | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return undefined
   const [year, month, day] = dateOfBirth.split('-').map(Number)
+  // Date normalizes impossible days such as 30 February into the following month.
+  const birth = new Date(Date.UTC(year, month - 1, day))
+  if (birth.toISOString().slice(0, 10) !== dateOfBirth) return undefined
+
   const hadBirthday =
     today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
-  return Math.min(today.getFullYear() - year - (hadBirthday ? 0 : 1), OLDER_THAN_35)
+  const age = today.getFullYear() - year - (hadBirthday ? 0 : 1)
+  return age < 0 ? undefined : Math.min(age, OLDER_THAN_35)
 }
 
 /** For comparing names only. The name is stored as typed. */

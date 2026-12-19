@@ -11,7 +11,13 @@ export function parseArticles(response: unknown): Article[] {
   if (articles.length === 0) {
     throw new Error('The CMS did not send any articles')
   }
-  return articles
+  // Even if every limit is unreadable, replace any previously public copies on the phone.
+  return articles.filter(({ minimumAge }) => Number.isSafeInteger(minimumAge) && minimumAge >= 0)
+}
+
+function readAge(value: unknown): number {
+  if (typeof value === 'number') return value
+  return typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : NaN
 }
 
 /** An empty list when the article cannot be used */
@@ -33,7 +39,7 @@ function parseArticle(item: Record<string, unknown> | null): Article[] {
       id,
       title: tidy(isText(article_heading) ? article_heading : subcategory_title),
       text: tidy(article_text),
-      minimumAge: Number(ageRestrictionLevel) || 0,
+      minimumAge: readAge(ageRestrictionLevel),
       category: {
         id: cat_id,
         title: tidy(category_title),

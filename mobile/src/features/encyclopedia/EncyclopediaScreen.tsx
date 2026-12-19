@@ -31,6 +31,14 @@ export function EncyclopediaScreen() {
 
   useFocusEffect(articles.refreshIfOld)
 
+  if (encyclopedia?.categories.length === 0) {
+    return (
+      <ScreenLayout title={t('tabEncyclopedia')}>
+        <SpeechBubble text={t('noArticlesForAge')} speaker={avatar} />
+      </ScreenLayout>
+    )
+  }
+
   return (
     <ScreenLayout title={t('tabEncyclopedia')}>
       <SpeechBubble title={t('exploreTitle')} text={t('exploreText')} speaker={avatar} />

@@ -46,8 +46,8 @@ Tick a line when it is done and checked.
 - [x] Use the date of birth of the real account, also without internet, and apply a changed age at once.
 - [ ] **Set the ages in the CMS.** On 17 December 2026 every English and French article has age limit 0, so nothing is hidden yet. This is for the content team.
 - [ ] Switch on `FEATURE_AGE_RESTRICTION_LEVELS` in the CMS. Without it, the content team cannot set an age on an article.
-- [ ] An age limit that cannot be read, such as "16+", must hide the article. Today it counts as "for everybody".
-- [ ] Show a message when no article is allowed for this age. Today the card is empty.
+- [x] Hide articles with unreadable age limits such as "16+". An invalid or future date of birth counts as an unknown age.
+- [x] Show a message when no article is allowed for this age.
 
 ## 4. Privacy
 

@@ -13,30 +13,29 @@ jest.mock('../../../src/hooks/useTranslate', () => ({
 }))
 
 describe('useAccessibilityLabel', () => {
-  it('translates the label when shouldTranslate is true', () => {
-    const { result } = renderHook(() => useAccessibilityLabel())
-    const getLabel = result.current
-    expect(getLabel('test_label')).toBe('Test Label. Double-tap to activate')
+  const originalOS = Platform.OS
+
+  afterEach(() => {
+    Platform.OS = originalOS
   })
 
-  it('returns raw label key when shouldTranslate is false', () => {
-    const { result } = renderHook(() => useAccessibilityLabel())
-    const getLabel = result.current
-    expect(getLabel('test_label', false)).toBe('test_label. Double-tap to activate')
-  })
+  describe.each([
+    ['ios', 'Test Label. Double-tap to activate', 'test_label. Double-tap to activate'],
+    ['android', 'Test Label', 'test_label'],
+  ] as const)('on %s', (os, translated, raw) => {
+    beforeEach(() => {
+      Platform.OS = os
+    })
 
-  it('appends accessibility prompt for iOS', () => {
-    Platform.OS = 'ios'
-    const { result } = renderHook(() => useAccessibilityLabel())
-    const getLabel = result.current
-    expect(getLabel('test_label')).toBe('Test Label. Double-tap to activate')
-  })
+    it('translates the label by default', () => {
+      const { result } = renderHook(() => useAccessibilityLabel())
+      expect(result.current('test_label')).toBe(translated)
+    })
 
-  it('does not append accessibility prompt for non-iOS platforms', () => {
-    Platform.OS = 'android'
-    const { result } = renderHook(() => useAccessibilityLabel())
-    const getLabel = result.current
-    expect(getLabel('test_label')).toBe('Test Label')
+    it('keeps the raw label when translation is disabled', () => {
+      const { result } = renderHook(() => useAccessibilityLabel())
+      expect(result.current('test_label', false)).toBe(raw)
+    })
   })
 
   it('returns an empty string for an empty label key', () => {

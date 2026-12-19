@@ -4,6 +4,9 @@ import { AuthLinks } from '../../../../../src/screens/AuthScreen/components/Auth
 
 const mockUsersWithReminders = new Set<string>()
 
+// The auth store imports reminders, but rendering this view needs no native notification channels.
+jest.mock('expo-notifications', () => ({}))
+
 jest.mock('../../../../../src/hooks/useTranslate', () => ({
   useTranslate: jest.fn(() => (key: string) => {
     const translations: Record<string, string> = {

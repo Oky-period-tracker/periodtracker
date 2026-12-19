@@ -6,7 +6,7 @@ import { avatarNames, themeNames } from '../../resources/translations'
 import { getAsset } from '../../services/asset'
 import { CheckButton } from '../../components/CheckButton'
 import { useSelector } from '../../redux/useSelector'
-import { currentAvatarSelector, currentThemeSelector } from '../../redux/selectors'
+import { currentThemeSelector, savedAvatarSelector } from '../../redux/selectors'
 import { useDispatch } from 'react-redux'
 import { setAvatar, setTheme } from '../../redux/actions'
 import { globalStyles } from '../../config/theme'
@@ -25,7 +25,7 @@ interface AvatarAndThemeSelectProps {
 }
 
 export const AvatarAndThemeSelect = ({ onConfirm }: AvatarAndThemeSelectProps) => {
-  const currentAvatar = useSelector(currentAvatarSelector)
+  const currentAvatar = useSelector(savedAvatarSelector)
   const currentTheme = useSelector(currentThemeSelector)
   const dispatch = useDispatch()
   const { backgroundColor, palette } = useColor()

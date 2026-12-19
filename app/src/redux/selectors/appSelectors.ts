@@ -1,4 +1,9 @@
-import { appTranslations, defaultLocale } from '../../resources/translations'
+import {
+  appTranslations,
+  avatarNames,
+  defaultAvatar,
+  defaultLocale,
+} from '../../resources/translations'
 import { ReduxState } from '../reducers'
 
 const s = (state: ReduxState) => state.app
@@ -15,7 +20,13 @@ export const currentLocaleSelector = (state: ReduxState) => {
 
 export const currentThemeSelector = (state: ReduxState) => s(state).theme
 
-export const currentAvatarSelector = (state: ReduxState) => s(state).avatar
+// Keep the saved ID for the pickers so confirming without a change never saves the fallback.
+export const savedAvatarSelector = (state: ReduxState) => s(state).avatar
+
+export const currentAvatarSelector = (state: ReduxState) => {
+  const avatar = savedAvatarSelector(state)
+  return avatarNames.includes(avatar) ? avatar : defaultAvatar
+}
 
 export const hasOpenedSelector = (state: ReduxState) => s(state).hasOpened
 

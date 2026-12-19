@@ -2,6 +2,9 @@ import React from 'react'
 import { render, screen } from '@testing-library/react-native'
 import { AuthToggle } from '../../../../../src/screens/AuthScreen/components/AuthToggle'
 
+// The auth store imports reminders, but rendering this view needs no native notification channels.
+jest.mock('expo-notifications', () => ({}))
+
 jest.mock('../../../../../src/hooks/useTranslate', () => ({
   useTranslate: jest.fn(() => (key: string) => {
     const translations: Record<string, string> = {

@@ -4,6 +4,9 @@ import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import { AskLocation } from '../../../../../../../src/screens/AuthScreen/components/SignUp/components/AskLocation'
 
+// The auth store imports reminders, but rendering this view needs no native notification channels.
+jest.mock('expo-notifications', () => ({}))
+
 jest.mock('../../../../../../../src/hooks/useTranslate', () => ({
   useTranslate: jest.fn(() => (key: string) => {
     const translations: Record<string, string> = {

@@ -4,6 +4,7 @@ export const simplify = (text: string) =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
+    .replace(/ı/g, 'i')
     .replace(/œ/g, 'oe')
     .replace(/['’‘`´]/g, ' ')
     .trim()

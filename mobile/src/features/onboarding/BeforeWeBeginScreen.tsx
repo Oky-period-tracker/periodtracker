@@ -7,7 +7,7 @@ import { startFrom } from '../../navigation/startFrom'
 import { AppText } from '../../ui/AppText'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
-import { CheckIcon } from '../../ui/icons'
+import { Icon } from '../../ui/icons'
 import { LinkText } from '../../ui/LinkText'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SpeechBubble } from '../../ui/SpeechBubble'
@@ -69,7 +69,7 @@ function Point({ color, title, text, children }: PointProps) {
   return (
     <View style={styles.point}>
       <View style={[styles.check, { backgroundColor: color }]}>
-        <CheckIcon size={17} color={colors.onDark} />
+        <Icon name="check" size={16} color={colors.onDark} />
       </View>
       <View style={styles.pointText}>
         <AppText variant="label">{title}</AppText>

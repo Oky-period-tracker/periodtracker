@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useI18n } from '../i18n/I18nProvider'
 import { AppText } from './AppText'
-import { CrossIcon } from './icons'
+import { Icon } from './icons'
 import { colors, MIN_TOUCH, radius, space } from './theme'
 
 type Props = {
@@ -37,7 +37,7 @@ export function Popup({ visible, onClose, title, atTop = false, scrolls = true, 
                 onPress={onClose}
                 style={styles.close}
               >
-                <CrossIcon size={20} color={colors.onDark} />
+                <Icon name="close" size={20} color={colors.onDark} />
               </Pressable>
             </View>
             {scrolls ? (

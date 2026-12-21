@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import { AppText } from '../../ui/AppText'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
-import { LockIcon } from '../../ui/icons'
+import { Icon } from '../../ui/icons'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SpeechBubble } from '../../ui/SpeechBubble'
 import { colors, radius, space } from '../../ui/theme'
@@ -21,7 +21,7 @@ export function AccountNotFoundScreen() {
       <Card>
         <View style={styles.row}>
           <View style={styles.lock}>
-            <LockIcon />
+            <Icon name="lock" size={16} color={colors.onDark} />
           </View>
           <View style={styles.text}>
             <AppText variant="label">{t('nothingDeletedTitle')}</AppText>

@@ -5,7 +5,7 @@ import { simplify } from '../core/text'
 import { useI18n } from '../i18n/I18nProvider'
 import { AppText } from './AppText'
 import { Field, fieldBox } from './Field'
-import { CheckIcon, ChevronDownIcon } from './icons'
+import { Icon } from './icons'
 import { Popup } from './Popup'
 import { TextField } from './TextField'
 import { colors, MIN_TOUCH, space } from './theme'
@@ -61,7 +61,7 @@ export function SelectField<T extends string>({
         <AppText style={[styles.value, !selected && styles.placeholder]}>
           {selected?.label ?? placeholder}
         </AppText>
-        <ChevronDownIcon size={18} color={colors.textMuted} />
+        <Icon name="chevron-down" size={20} color={colors.textMuted} />
       </Pressable>
 
       <Popup visible={isOpen} onClose={close} title={label} atTop={searchable} scrolls={false}>
@@ -85,7 +85,9 @@ export function SelectField<T extends string>({
               style={styles.option}
             >
               <AppText style={styles.value}>{item.label}</AppText>
-              {item.value === value && <CheckIcon size={18} color={colors.selectedBorder} />}
+              {item.value === value && (
+                <Icon name="check" size={20} color={colors.selectedBorder} />
+              )}
             </Pressable>
           )}
         />

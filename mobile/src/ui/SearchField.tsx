@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Platform, Pressable, StyleSheet, TextInput, type TextStyle, View } from 'react-native'
 
 import { useI18n } from '../i18n/I18nProvider'
-import { CrossIcon } from './icons'
-import { SymbolIcon } from './SymbolIcon'
+import { Icon } from './icons'
 import { colors, fonts, MIN_TOUCH, radius, space } from './theme'
 
 type Props = {
@@ -20,7 +19,7 @@ export function SearchField({ label, placeholder, value, onChangeText }: Props) 
 
   return (
     <View style={[styles.box, isFocused && styles.focused]}>
-      <SymbolIcon name="search" size={20} color={colors.textMuted} />
+      <Icon name="search" size={20} color={colors.textMuted} />
       <TextInput
         accessibilityLabel={label}
         placeholder={placeholder}
@@ -40,7 +39,7 @@ export function SearchField({ label, placeholder, value, onChangeText }: Props) 
           onPress={() => onChangeText('')}
           style={styles.clear}
         >
-          <CrossIcon size={18} color={colors.textMuted} />
+          <Icon name="close" size={20} color={colors.textMuted} />
         </Pressable>
       )}
     </View>

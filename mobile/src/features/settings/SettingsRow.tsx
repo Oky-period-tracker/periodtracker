@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native'
 
 import { LinkRow } from '../../ui/Rows'
-import { SymbolIcon, type SymbolName } from '../../ui/SymbolIcon'
+import { Icon, type IconName } from '../../ui/icons'
 import { colors, radius } from '../../ui/theme'
 
 type Props = {
   label: string
   detail?: string
-  icon: SymbolName
+  icon: IconName
   color: keyof typeof colors.symbols
   isDanger?: boolean
   onPress(): void
@@ -20,7 +20,7 @@ export function SettingsRow({ icon, color, ...row }: Props) {
       {...row}
       icon={
         <View style={[styles.icon, { backgroundColor: colors.symbols[color] }]}>
-          <SymbolIcon name={icon} size={16} color={colors.onDark} />
+          <Icon name={icon} size={16} color={colors.onDark} />
         </View>
       }
     />

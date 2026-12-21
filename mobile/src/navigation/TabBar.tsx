@@ -4,14 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { type TextKey, useI18n } from '../i18n/I18nProvider'
 import { AppText } from '../ui/AppText'
-import { SymbolIcon, type SymbolName } from '../ui/SymbolIcon'
+import { Icon, type IconName } from '../ui/icons'
 import { colors, MAX_CONTENT_WIDTH, radius, space } from '../ui/theme'
 
-const tabs: Record<string, { label: TextKey; icon: SymbolName }> = {
+const tabs: Record<string, { label: TextKey; icon: IconName }> = {
   Feed: { label: 'tabFeed', icon: 'feed' },
-  Encyclopedia: { label: 'tabEncyclopedia', icon: 'book' },
-  SafeSpace: { label: 'tabSafeSpace', icon: 'diary' },
-  Settings: { label: 'tabSettings', icon: 'gear' },
+  Encyclopedia: { label: 'tabEncyclopedia', icon: 'encyclopedia' },
+  SafeSpace: { label: 'tabSafeSpace', icon: 'safe-space' },
+  Settings: { label: 'tabSettings', icon: 'settings' },
 }
 
 /** The bar at the bottom, with the four sections of the app. */
@@ -44,12 +44,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               style={styles.tab}
             >
               <View style={[styles.circle, isSelected && styles.selected]}>
-                <SymbolIcon
-                  name={icon}
-                  size={21}
-                  color={isSelected ? colors.onSelected : colors.tabIcon}
-                  strokeWidth={1.8}
-                />
+                <Icon name={icon} color={isSelected ? colors.onSelected : colors.tabIcon} />
               </View>
               <AppText variant="tab" numberOfLines={1} maxFontSizeMultiplier={1.2}>
                 {t(label)}

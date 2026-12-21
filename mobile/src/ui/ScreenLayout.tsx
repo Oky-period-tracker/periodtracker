@@ -15,7 +15,7 @@ import { useI18n } from '../i18n/I18nProvider'
 import { AppText } from './AppText'
 import { Background } from './Background'
 import { ComingSoon } from './ComingSoon'
-import { ArrowLeftIcon, HelpIcon } from './icons'
+import { Icon } from './icons'
 import { LayoutContext } from './LayoutContext'
 import { colors, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space } from './theme'
 
@@ -59,7 +59,7 @@ export function ScreenLayout({ theme, title, onBack, footer, children }: Props) 
               style={styles.back}
             >
               <View style={styles.backCircle}>
-                <ArrowLeftIcon size={22} color={colors.onDark} />
+                <Icon name="back" color={colors.onDark} />
               </View>
               <AppText variant="label" style={styles.backText}>
                 {t('back')}
@@ -73,7 +73,7 @@ export function ScreenLayout({ theme, title, onBack, footer, children }: Props) 
             onPress={() => setIsHelpOpen(true)}
             style={styles.help}
           >
-            <HelpIcon />
+            <Icon name="help" color={colors.onDark} />
             <AppText variant="label" style={styles.helpText}>
               {t('help')}
             </AppText>

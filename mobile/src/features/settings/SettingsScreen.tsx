@@ -9,12 +9,11 @@ import { AppText } from '../../ui/AppText'
 import { Avatar } from '../../ui/Avatar'
 import { avatars } from '../../ui/avatars'
 import { ComingSoon } from '../../ui/ComingSoon'
-import { CloudIcon } from '../../ui/icons'
+import { CloudIcon, Icon } from '../../ui/icons'
 import { LanguagePopup } from '../../ui/LanguagePopup'
 import { Popup } from '../../ui/Popup'
 import { PressableRow, RowGroup } from '../../ui/Rows'
 import { ScreenLayout } from '../../ui/ScreenLayout'
-import { SymbolIcon } from '../../ui/SymbolIcon'
 import { colors, space } from '../../ui/theme'
 import { themeNames } from '../profile/ThemePicker'
 import { DeleteAccountPopup } from './DeleteAccountPopup'
@@ -57,17 +56,17 @@ export function SettingsScreen() {
           <View style={styles.texts}>
             <AppText variant="title">{profile.name}</AppText>
             <View style={styles.saved}>
-              <CloudIcon size={18} savedOnline={profile.savedOnline} />
+              <CloudIcon size={16} savedOnline={profile.savedOnline} />
               <AppText variant="small" style={styles.texts}>
                 {profileDetail}
               </AppText>
             </View>
           </View>
-          <SymbolIcon name="chevronRight" size={22} color={colors.symbols.orange} />
+          <Icon name="chevron-right" color={colors.symbols.orange} />
         </PressableRow>
         <SettingsRow
           label={t('switchOrLogOut')}
-          icon="people"
+          icon="switch-profile"
           color="orange"
           onPress={() => setPopup('logOut')}
         />
@@ -77,21 +76,21 @@ export function SettingsScreen() {
         <SettingsRow
           label={t('myFriend')}
           detail={avatars.find(({ id }) => id === profile.avatar)?.name}
-          icon="smile"
+          icon="friend"
           color="pink"
           onPress={() => navigation.navigate('MyFriend')}
         />
         <SettingsRow
           label={t('myBackground')}
           detail={t(themeNames[profile.theme])}
-          icon="picture"
+          icon="background"
           color="blue"
           onPress={() => navigation.navigate('MyBackground')}
         />
         <SettingsRow
           label={t('language')}
           detail={languages.find(({ value }) => value === language)?.label}
-          icon="globe"
+          icon="language"
           color="green"
           onPress={() => setPopup('language')}
         />
@@ -101,7 +100,7 @@ export function SettingsScreen() {
         <SettingsRow
           label={t('tabSafeSpace')}
           detail={t('safeSpaceDetail')}
-          icon="diary"
+          icon="safe-space"
           color="purple"
           onPress={() => setPopup('comingSoon')}
         />
@@ -111,7 +110,7 @@ export function SettingsScreen() {
         <SettingsRow
           label={t('tutorials')}
           detail={t('tutorialsDetail')}
-          icon="graduate"
+          icon="tutorials"
           color="navy"
           onPress={() => setPopup('comingSoon')}
         />
@@ -126,19 +125,19 @@ export function SettingsScreen() {
         />
         <SettingsRow
           label={t('termsAndConditions')}
-          icon="document"
+          icon="terms"
           color="grey"
           onPress={() => navigation.navigate('SettingsLegal', { document: 'terms' })}
         />
         <SettingsRow
           label={t('privacyPolicy')}
-          icon="shield"
+          icon="privacy"
           color="grey"
           onPress={() => navigation.navigate('SettingsLegal', { document: 'privacy' })}
         />
         <SettingsRow
           label={t('contactOky')}
-          icon="mail"
+          icon="contact"
           color="navy"
           onPress={() => setPopup('comingSoon')}
         />
@@ -148,7 +147,7 @@ export function SettingsScreen() {
       <RowGroup>
         <SettingsRow
           label={t('deleteMyAccount')}
-          icon="trash"
+          icon="delete"
           color="red"
           isDanger
           onPress={() => setPopup('delete')}

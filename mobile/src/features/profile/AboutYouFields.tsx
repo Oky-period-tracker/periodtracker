@@ -9,7 +9,7 @@ import { type TextKey, useI18n } from '../../i18n/I18nProvider'
 import { Card } from '../../ui/Card'
 import { ChoiceButton } from '../../ui/ChoiceButton'
 import { Field } from '../../ui/Field'
-import { CityIcon, VillageIcon } from '../../ui/icons'
+import { Icon } from '../../ui/icons'
 import { SelectField } from '../../ui/SelectField'
 import { TextField } from '../../ui/TextField'
 import { space } from '../../ui/theme'
@@ -27,8 +27,8 @@ export type AboutYou = {
 const ages = Array.from({ length: OLDER_THAN_35 - MIN_AGE + 1 }, (_, index) => MIN_AGE + index)
 
 const locations: { value: Location; name: TextKey; icon: ReactNode }[] = [
-  { value: 'Urban', name: 'locationUrban', icon: <CityIcon /> },
-  { value: 'Rural', name: 'locationRural', icon: <VillageIcon /> },
+  { value: 'Urban', name: 'locationUrban', icon: <Icon name="city" /> },
+  { value: 'Rural', name: 'locationRural', icon: <Icon name="village" /> },
 ]
 
 const genders: { value: Gender; name: TextKey }[] = [

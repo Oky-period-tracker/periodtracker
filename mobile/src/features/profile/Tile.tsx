@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { AppText } from '../../ui/AppText'
-import { CheckIcon } from '../../ui/icons'
+import { Icon } from '../../ui/icons'
 import { colors, radius, space } from '../../ui/theme'
 
 type Props = {
@@ -31,7 +31,7 @@ export function Tile({ label, selected, onPress, width, height, children }: Prop
       </AppText>
       {selected && (
         <View style={styles.check}>
-          <CheckIcon size={13} color={colors.onDark} />
+          <Icon name="check" size={16} color={colors.onDark} />
         </View>
       )}
     </Pressable>

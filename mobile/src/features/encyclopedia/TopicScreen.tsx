@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native'
 
 import type { Article } from '../../core/articles/types'
 import { AppText } from '../../ui/AppText'
-import { ChevronDownIcon } from '../../ui/icons'
+import { Icon } from '../../ui/icons'
 import { PressableRow, RowGroup } from '../../ui/Rows'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { colors, space } from '../../ui/theme'
@@ -58,7 +58,7 @@ function Answer({ article, startsOpen }: { article: Article; startsOpen: boolean
           {article.title}
         </AppText>
         <View style={isOpen && styles.up}>
-          <ChevronDownIcon size={20} color={colors.symbols.orange} />
+          <Icon name="chevron-down" size={20} color={colors.symbols.orange} />
         </View>
       </PressableRow>
       {isOpen && (

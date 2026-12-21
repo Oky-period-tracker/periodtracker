@@ -10,7 +10,7 @@ import { AppText } from '../../ui/AppText'
 import { Avatar } from '../../ui/Avatar'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
-import { CloudIcon, PlusIcon } from '../../ui/icons'
+import { CloudIcon, Icon } from '../../ui/icons'
 import { LinkText } from '../../ui/LinkText'
 import { ScreenLayout } from '../../ui/ScreenLayout'
 import { SpeechBubble } from '../../ui/SpeechBubble'
@@ -85,7 +85,7 @@ export function WhosUsingOkyScreen() {
         >
           <View style={[styles.picture, styles.newPicture]}>
             <View style={styles.plus}>
-              <PlusIcon color={colors.onDark} />
+              <Icon name="add" color={colors.onDark} />
             </View>
           </View>
           <AppText variant="label" style={styles.name}>

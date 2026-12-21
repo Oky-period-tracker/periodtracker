@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { AppText } from './AppText'
-import { SymbolIcon } from './SymbolIcon'
+import { Icon } from './icons'
 import { colors, fonts, MIN_TOUCH, radius, space } from './theme'
 
 /** A white card with rows to press */
@@ -68,11 +68,7 @@ export function LinkRow({ icon, isDanger = false, ...row }: LinkRowProps) {
         </AppText>
         {row.detail && <AppText variant="small">{row.detail}</AppText>}
       </View>
-      <SymbolIcon
-        name="chevronRight"
-        size={22}
-        color={isDanger ? colors.danger : colors.symbols.orange}
-      />
+      <Icon name="chevron-right" color={isDanger ? colors.danger : colors.symbols.orange} />
     </PressableRow>
   )
 }

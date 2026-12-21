@@ -40,6 +40,17 @@ Tick a line when it is done and checked.
 - [ ] Replace the temporary app id `com.example.oky` in `mobile/app.json` with those of version 8 (`com.unicef.oky` on iOS, `com.oky` on Android). With another id, the phone treats version 9 as a different app and the old data is out of reach.
 - [ ] Try the update on a real iPhone and a real Android phone that have version 8 accounts, saved online and not.
 
+### On its own branch: animated avatars and "Make your own" (Rive)
+
+This work is not in `release/9.0.0`. It is on the branch `feat/rive-avatars`, which exists in two repositories: this one and `app/src/resources`. It has the animations of the avatars, the whole characters, and the screens to make an avatar. They are together because the app makes a Rive animation from the parts that a person chose.
+
+- [ ] Push both branches, `app/src/resources` first: the branch here points to a commit of the other one. On 21 December 2026 they are only on Antoine's computer.
+- [ ] Decide if it goes into version 9.0.0 or a later version.
+- [ ] Until it is merged, somebody who made an avatar in version 8 sees the default avatar in version 9. Their own avatar stays saved online.
+- [ ] Try the animations on a real iPhone and a real Android phone, also an old, slow one. Rive has native code, so the app must be built again.
+- [ ] When merging: merge `app/src/resources` first, then update its commit here. Run `yarn install` in `mobile/`.
+- [ ] Set `USE_AVATAR_CUSTOMIZATION=true` on the API. Without it, an avatar made in version 9 stays on that phone.
+
 ## 3. Articles and age
 
 - [x] The encyclopedia and its search hide articles above the person's age. Without a known age, only articles for everybody are shown.

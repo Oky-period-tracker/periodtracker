@@ -32,7 +32,17 @@
         }
       ],
       "expo-localization",
-      ["expo-secure-store", { "faceIDPermission": false }]
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      "expo-video"
     ]
   }
 }

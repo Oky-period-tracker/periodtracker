@@ -5,6 +5,8 @@ This is a period tracker application monorepo, consisting of a React Native app,
 <a href="https://digitalpublicgoods.net/r/dpg-slug"><img src="https://github.com/DPGAlliance/dpg-resources/blob/main/docs/assets/dpg-badge/dpg-badge.png?raw=true" width="100" alt="Digital Public Goods Badge"></a>  
 The period tracker application is recognized as a digital public good by the Digital Public Goods Alliance
 
+> **Version 9:** the new app is in `mobile/` and has [its own README](./mobile/README.md). The quick start below runs version 8, in `app/`. Both use the same API and CMS.
+
 ## Quick start (Expo Go)
 
 The fastest way to see the app running. Assumes Node 20, Yarn, and Docker are already installed. See [dependencies](./docs/dependencies/index.md) if not.

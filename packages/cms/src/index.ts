@@ -201,6 +201,8 @@ withRetry(() => createConnection(ormconfig), {
       app.use('/mobile', cors())
     } else {
       app.use('/mobile/suggestions', cors())
+      // Version 9 also runs in a browser. The articles are public and the same for everyone.
+      app.use('/mobile/articles', cors({ methods: 'GET' }))
     }
     admin.initializeApp({
       credential: firebaseCredential(env.firebase.serviceAccountBase64),

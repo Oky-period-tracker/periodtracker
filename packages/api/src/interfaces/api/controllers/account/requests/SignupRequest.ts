@@ -8,7 +8,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator'
-import { UserMetadata, AvatarConfig } from 'domain/oky/OkyUser'
+import { UserMetadata, AvatarConfig, Gender, genders } from 'domain/oky/OkyUser'
 const minNameLength = 3
 const minPasswordLength = 1
 export class SignupRequest {
@@ -28,8 +28,8 @@ export class SignupRequest {
   public readonly dateOfBirth: string
 
   @IsNotEmpty()
-  @IsIn(['Male', 'Female', 'Other'])
-  public readonly gender: 'Male' | 'Female' | 'Other'
+  @IsIn(genders)
+  public readonly gender: Gender
 
   @IsNotEmpty()
   public readonly location: string

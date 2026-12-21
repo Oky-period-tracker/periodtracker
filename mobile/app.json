@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Oky",
+    "slug": "oky",
+    "version": "9.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.example.oky",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.example.oky"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-splash-screen",
+      "expo-font",
+      "expo-image",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 24
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "expo-localization",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      "expo-video"
+    ]
+  }
+}

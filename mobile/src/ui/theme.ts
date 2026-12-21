@@ -7,6 +7,7 @@ export const colors = {
   primary: '#FF9800',
   onPrimary: '#222222',
   selected: '#A4D233',
+  selectedSoft: '#EEF8E0',
   selectedBorder: '#4A7D17',
   onSelected: '#1F3A05',
   back: '#3F7A17',
@@ -22,8 +23,11 @@ export const colors = {
   danger: '#C62828',
   calm: '#1A6AA0',
   sectionTitle: '#7A5F14',
-  tabBar: '#F0F0F0',
-  tabIcon: '#444444',
+  tabBar: '#EFEFEF',
+  /** Over a control while it is pressed */
+  pressedOverlay: 'rgba(17,17,17,0.12)',
+  /** Around a control reached with the keyboard */
+  focusRing: '#674CA6',
   symbols: {
     orange: '#C46A00',
     pink: '#DB307A',
@@ -44,6 +48,8 @@ export const fonts = {
   regular: 'Roboto_400Regular',
   bold: 'Roboto_700Bold',
   header: 'Nunito_800ExtraBold',
+  tab: 'Quicksand_600SemiBold',
+  tabSelected: 'Quicksand_700Bold',
 } as const
 
 /** Distances, in points. */

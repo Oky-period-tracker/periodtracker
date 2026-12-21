@@ -1,35 +1,50 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { useState } from 'react'
+import {
+  type FocusEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { type TextKey, useI18n } from '../i18n/I18nProvider'
 import { AppText } from '../ui/AppText'
 import { Icon, type IconName } from '../ui/icons'
-import { colors, MAX_CONTENT_WIDTH, radius, space } from '../ui/theme'
+import { colors, fonts, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, space } from '../ui/theme'
 
-const tabs: Record<string, { label: TextKey; icon: IconName }> = {
-  Feed: { label: 'tabFeed', icon: 'feed' },
-  Encyclopedia: { label: 'tabEncyclopedia', icon: 'encyclopedia' },
-  SafeSpace: { label: 'tabSafeSpace', icon: 'safe-space' },
-  Settings: { label: 'tabSettings', icon: 'settings' },
+type Tab = {
+  label: TextKey
+  icon: IconName
+  /** Room for the label on a small phone, where equal widths would cut the longest ones */
+  minWidth: number
 }
+
+const tabs: Record<string, Tab> = {
+  Feed: { label: 'tabFeed', icon: 'feed', minWidth: 40 },
+  Encyclopedia: { label: 'tabEncyclopedia', icon: 'encyclopedia', minWidth: 94 },
+  SafeSpace: { label: 'tabSafeSpace', icon: 'safe-space', minWidth: 84 },
+  Settings: { label: 'tabSettings', icon: 'settings', minWidth: 60 },
+}
+
+/** The labels grow with the text size of the phone, but only as far as four of them fit. */
+const MAX_FONT_SCALE = 1.2
 
 /** The bar at the bottom, with the four sections of the app. */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
-  const { t } = useI18n()
-
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.bar}>
       <View accessibilityRole="tablist" style={styles.tabs}>
         {state.routes.map(({ key, name }, index) => {
-          const { label, icon } = tabs[name]
           const isSelected = index === state.index
           return (
-            <Pressable
+            <TabItem
               key={key}
-              accessibilityRole="tab"
-              accessibilityLabel={t(label)}
-              aria-selected={isSelected}
+              tab={tabs[name]}
+              isSelected={isSelected}
               onPress={() => {
                 // The open section listens to this event to return to its first screen
                 const event = navigation.emit({
@@ -41,21 +56,62 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                   navigation.navigate(name)
                 }
               }}
-              style={styles.tab}
-            >
-              <View style={[styles.circle, isSelected && styles.selected]}>
-                <Icon name={icon} color={isSelected ? colors.onSelected : colors.tabIcon} />
-              </View>
-              <AppText variant="tab" numberOfLines={1} maxFontSizeMultiplier={1.2}>
-                {t(label)}
-              </AppText>
-            </Pressable>
+            />
           )
         })}
       </View>
     </SafeAreaView>
   )
 }
+
+type TabItemProps = { tab: Tab; isSelected: boolean; onPress(): void }
+
+/** One section: its icon in a circle, and its name. All of it can be pressed. */
+function TabItem({ tab: { label, icon, minWidth }, isSelected, onPress }: TabItemProps) {
+  const { t } = useI18n()
+  const fontScale = Math.min(useWindowDimensions().fontScale, MAX_FONT_SCALE)
+  const [hasFocusRing, setHasFocusRing] = useState(false)
+
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={t(label)}
+      aria-selected={isSelected}
+      onPress={onPress}
+      onFocus={(event) => setHasFocusRing(isKeyboardFocus(event))}
+      onBlur={() => setHasFocusRing(false)}
+      style={[styles.tab, { minWidth: minWidth * fontScale }, noOutline]}
+    >
+      {({ pressed }) => (
+        <>
+          <View>
+            <View style={[styles.circle, isSelected && styles.selected]}>
+              <Icon name={icon} color={isSelected ? colors.selectedBorder : colors.textMuted} />
+            </View>
+            {pressed && <View style={styles.pressed} />}
+            {hasFocusRing && <View style={styles.focusRing} />}
+          </View>
+          <AppText
+            variant="tab"
+            numberOfLines={1}
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={isSelected && styles.selectedLabel}
+          >
+            {t(label)}
+          </AppText>
+        </>
+      )}
+    </Pressable>
+  )
+}
+
+/** In a browser, a click also gives the focus, but only the keyboard needs the ring. */
+function isKeyboardFocus({ target }: FocusEvent) {
+  return Platform.OS !== 'web' || (target as unknown as Element).matches(':focus-visible')
+}
+
+/** The ring replaces the outline of the browser. React Native has no type for this value. */
+const noOutline = Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle)
 
 const styles = StyleSheet.create({
   bar: { backgroundColor: colors.tabBar },
@@ -64,18 +120,44 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: 'center',
-    paddingVertical: space.s,
   },
-  tab: { flex: 1, alignItems: 'center', gap: space.xs },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    gap: space.xs,
+    paddingTop: space.s,
+    paddingBottom: space.xs,
+  },
   circle: {
-    width: 38,
-    height: 38,
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
     borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.fieldBorder,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surface,
   },
-  selected: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
+  selected: {
+    borderWidth: 2,
+    borderColor: colors.selectedBorder,
+    backgroundColor: colors.selectedSoft,
+  },
+  pressed: {
+    ...StyleSheet.absoluteFill,
+    // It appears under the mouse: without this, a browser loses the click
+    pointerEvents: 'none',
+    borderRadius: radius.pill,
+    backgroundColor: colors.pressedOverlay,
+  },
+  focusRing: {
+    pointerEvents: 'none',
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    bottom: -5,
+    left: -5,
+    borderWidth: 3,
+    borderColor: colors.focusRing,
+    borderRadius: radius.pill,
+  },
+  selectedLabel: { fontFamily: fonts.tabSelected, color: colors.selectedBorder },
 })

@@ -22,6 +22,6 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: colors.text },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.text },
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.textMuted },
-  tab: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, color: colors.text },
+  tab: { fontFamily: fonts.tab, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   error: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.error },
 })

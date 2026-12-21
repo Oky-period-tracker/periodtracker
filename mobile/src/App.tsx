@@ -1,4 +1,6 @@
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold'
+import { Quicksand_600SemiBold } from '@expo-google-fonts/quicksand/600SemiBold'
+import { Quicksand_700Bold } from '@expo-google-fonts/quicksand/700Bold'
 import { Roboto_400Regular } from '@expo-google-fonts/roboto/400Regular'
 import { Roboto_700Bold } from '@expo-google-fonts/roboto/700Bold'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -59,6 +61,8 @@ export function App() {
     Roboto_400Regular,
     Roboto_700Bold,
     Nunito_800ExtraBold,
+    Quicksand_600SemiBold,
+    Quicksand_700Bold,
   })
   // Without the fonts, the app still works with those of the phone
   const isReady = fontsLoaded || fontsError !== null

@@ -787,6 +787,11 @@
   resolved "https://registry.yarnpkg.com/@expo-google-fonts/nunito/-/nunito-0.4.2.tgz#9ce15e924dc7fc29a2257afb7f78a3f0e7d0d39f"
   integrity sha512-1KCWphw/I2ugqfs9iRHUCkPTnomNgGPtF4AvqVquoEKxr0EL+mcLNLgeixsslbaSFevRR6/KJAE3sc8g0VaY0Q==
 
+"@expo-google-fonts/quicksand@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/quicksand/-/quicksand-0.4.1.tgz#9201751d88985979612d7d16842a4dbe054f98fc"
+  integrity sha512-LpGdmY+CDm/GTv29qDPy8Nz1a3idWO1R6Bb+ty7flS6vfHXsdOQTRKNz93SFHdXQj0FSvVhvMLe3wTtMgf312A==
+
 "@expo-google-fonts/roboto@^0.4.3":
   version "0.4.3"
   resolved "https://registry.yarnpkg.com/@expo-google-fonts/roboto/-/roboto-0.4.3.tgz#ab47b9760b85baf867b67bfb415534293883cd2a"

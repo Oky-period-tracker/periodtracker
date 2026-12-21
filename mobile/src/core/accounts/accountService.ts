@@ -1,3 +1,4 @@
+import { NO_HISTORY } from '../periods/history'
 import { type AccountApi, ApiError, type OnlineAccount } from './accountApi'
 import type { AccountStore, SavedAccount } from './accountStore'
 import { hashPassword, isPassword } from './passwords'
@@ -195,6 +196,14 @@ export function createAccountService({
 
   // ---- Receiving ----
 
+  /** Version 9 only reads the periods, so what is online is always right */
+  const keepPeriods = ({ id, periods }: OnlineAccount) =>
+    ignoreFailure(async () => {
+      if (periods) {
+        await store.savePeriods(id, periods)
+      }
+    })
+
   /**
    * Takes over what the API has. Not when something was waiting or changed on this phone since
    * `asked`, the account as it was before the request: the answer can be older than that.
@@ -218,6 +227,8 @@ export function createAccountService({
       }
     })
     if (account) {
+      tell(account)
+      await keepPeriods(online)
       tell(account)
     }
     return account
@@ -300,6 +311,7 @@ export function createAccountService({
       unsent: {},
     }
     await store.add(account)
+    await keepPeriods(online)
     return { ok: true, profile: toProfile(account) } as const
   }
 
@@ -361,6 +373,10 @@ export function createAccountService({
 
     async getDetails(id) {
       return (await get(id)).details
+    },
+
+    async getPeriodHistory(id) {
+      return (await store.periods(id)) ?? NO_HISTORY
     },
 
     async updateProfile(id, { name, avatar, theme, ...details }) {

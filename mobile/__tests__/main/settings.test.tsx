@@ -195,7 +195,7 @@ test('the legal texts open inside the tab', async () => {
 })
 
 test.each([
-  'Safe space, Reminders, predictions, PIN',
+  'My space, Reminders, predictions, PIN',
   'Tutorials, Learn how to use Oky',
   'About Oky',
   'Contact Oky',

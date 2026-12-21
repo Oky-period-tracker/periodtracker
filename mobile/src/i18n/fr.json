@@ -115,6 +115,18 @@
 
   "feedTitle": "Bienvenue, {name} !",
 
+  "trackerHint": "Coucou {name} ! Fais glisser pour voir d'autres jours.",
+  "days": "Jours",
+  "today": "Aujourd’hui",
+  "dayRecorded": "Règles",
+  "dayPredicted": "Règles prévues",
+  "dayLikely": "Début le plus probable de tes règles",
+  "nextPeriod": "Prochaines règles",
+  "nextPeriodRange": "Le plus probable. Début possible : {from}⁠–⁠{to}",
+  "nextPeriodUnknown": "Pas encore assez d'informations.",
+  "nextPeriodPaused": "En pause, car tes cycles changent beaucoup. C'est normal.",
+  "nextPeriodOff": "Les prévisions sont désactivées.",
+
   "save": "Enregistrer",
   "tabFeed": "Accueil",
   "tabEncyclopedia": "Encyclopédie",

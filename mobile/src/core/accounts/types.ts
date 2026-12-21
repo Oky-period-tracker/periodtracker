@@ -1,3 +1,5 @@
+import type { PeriodHistory } from '../periods/history'
+
 /** The values the API accepts. */
 export type Gender = 'Female' | 'Male' | 'Other' | 'Prefer not to say'
 /** The values the API accepts. The screens show "City or town" and "Village". */
@@ -71,6 +73,8 @@ export interface AccountService {
   logIn(name: string, password: string): Promise<LogInResult>
   /** Fails when the profile does not exist. */
   getDetails(id: string): Promise<Details>
+  /** The periods known on this phone. Empty when there are none. */
+  getPeriodHistory(id: string): Promise<PeriodHistory>
   /** Returns the changed profile. Fails when the new nickname is already used. */
   updateProfile(id: string, changes: ProfileChanges): Promise<Profile>
   /** Deletes the account from the phone, then online, if the password is right. */
@@ -78,7 +82,7 @@ export interface AccountService {
   /** Sends what is still waiting. Never fails: what could not be sent keeps waiting. */
   sync(): Promise<void>
   /**
-   * Tells when a profile changed on its own, for example once it is saved online.
+   * Tells when a profile or its periods changed on their own, for example once it is saved online.
    *
    * @returns A function to stop listening.
    */

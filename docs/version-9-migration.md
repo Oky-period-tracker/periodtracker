@@ -33,7 +33,9 @@ Tick a line when it is done and checked.
 - [ ] Check the pictures on a real iPhone and a real Android phone: each draws SVG files in its own way.
 - [ ] **Backgrounds of each country.** In version 8 they come from the same country files as the avatars. In version 9 a country pack can replace the pictures, but the list of four is fixed: decide if countries need their own list.
 - [x] **Two phones.** Version 9 sends only what changed, so a change on one phone does not undo the others.
-- [ ] **Period history, calendar.** When version 9 gets its calendar, it must read and save the history without losing what version 8 stored.
+- [x] **Period history, reading.** The tracker of "My space" shows the history that version 8 saved online. It arrives when somebody logs in, stays on the phone, and version 9 never changes it online.
+- [ ] **Period history, saving.** Pressing a bubble does nothing yet. When version 9 records days, it must send only the changed ones, without losing what version 8 stored. Until then, an account made in version 9 has an empty tracker.
+- [ ] **Predictions.** The tracker calculates them on the phone, with the rules of the prediction brief v1.1 (`feat/prediction-brief`). Version 8 can show other dates until it has the same rules. Decide if version 9 also asks the prediction server.
 - [x] **Country and province.** `/account/edit-info` now saves them. Version 8 does not send them, and then they stay as they were.
 - [ ] **Accounts only on the phone.** Version 8 accounts never sent online exist only in its encrypted storage. Version 9 must bring them over, with their history.
 - [ ] **Older versions.** They kept a single account per phone, stored differently. The current version 8 converts it when it opens. Version 9 must also handle phones that skip straight to it.

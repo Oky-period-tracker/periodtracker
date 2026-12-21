@@ -9,7 +9,7 @@ type User = {
   password: string
   store?: {
     storeVersion: number
-    appState: { app?: object; prediction?: object }
+    appState: { app?: object; prediction?: object; verifiedDates?: object }
   } | null
   [key: string]: unknown
 }

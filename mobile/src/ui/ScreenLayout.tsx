@@ -24,6 +24,8 @@ type Props = {
   title?: string
   onBack?(): void
   footer?: ReactNode
+  /** For content that reacts to swipes: it scrolls only when the screen is too small for it */
+  fitsScreen?: boolean
   children: ReactNode
 }
 
@@ -31,11 +33,20 @@ type Props = {
  * What all screens share: the background, the title, Back, Help, and content that scrolls
  * above the keyboard.
  */
-export function ScreenLayout({ theme, title, onBack, footer, children }: Props) {
+export function ScreenLayout({
+  theme,
+  title,
+  onBack,
+  footer,
+  fitsScreen = false,
+  children,
+}: Props) {
   const { t } = useI18n()
   const layout = useContext(LayoutContext)
   // Between Back and Help, a small phone has no room for a long word
   const isNarrow = useWindowDimensions().width < 360
+  const [room, setRoom] = useState(0)
+  const [contentHeight, setContentHeight] = useState(0)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
 
   const heading = title && (
@@ -89,6 +100,9 @@ export function ScreenLayout({ theme, title, onBack, footer, children }: Props) 
           <ScrollView
             automaticallyAdjustKeyboardInsets
             keyboardShouldPersistTaps="handled"
+            scrollEnabled={!fitsScreen || contentHeight > room + 1}
+            onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+            onContentSizeChange={(_, height) => setContentHeight(height)}
             contentContainerStyle={styles.content}
           >
             {isNarrow && heading}

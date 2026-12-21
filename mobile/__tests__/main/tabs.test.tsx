@@ -19,8 +19,8 @@ test('the app opens on the Feed, and each tab opens its section', async () => {
   expect(screen.getByRole('tab', { name: 'Encyclopedia' })).toBeSelected()
   expect(screen.getByRole('tab', { name: 'Feed' })).not.toBeSelected()
 
-  await tab('Safe space')
-  expect(await heading('Safe space')).toBeTruthy()
+  await tab('My space')
+  expect(await heading('My space')).toBeTruthy()
 
   await tab('Settings')
   expect(await heading('Settings')).toBeTruthy()

@@ -74,6 +74,24 @@ export function Icon({ name, size = 24, color = colors.text }: IconProps) {
   )
 }
 
+const DROP =
+  'M12 2.5C9 7 6 10.3 6 14C6 15.5913 6.63214 17.1174 7.75736 18.2426C8.88258 19.3679 10.4087 20 12 20C13.5913 20 15.1174 19.3679 16.2426 18.2426C17.3679 17.1174 18 15.5913 18 14C18 10.3 15 7 12 2.5Z'
+
+/** A period, or only its outline when it is predicted. Always next to a text or a date. */
+export function DropIcon({ isPredicted = false }: { isPredicted?: boolean }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+      <Path
+        d={DROP}
+        fill={isPredicted ? 'none' : colors.period}
+        stroke={isPredicted ? colors.period : 'none'}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  )
+}
+
 type CloudIconProps = { size?: IconSize; savedOnline: boolean }
 
 /** Whether a profile is saved online, or only on this phone. Always next to a text or a legend. */

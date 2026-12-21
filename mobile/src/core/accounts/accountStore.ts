@@ -1,3 +1,5 @@
+import { type Day, toDay, toIndex } from '../periods/days'
+import type { PeriodHistory } from '../periods/history'
 import type { HashedPassword } from './passwords'
 import type { Details, Profile } from './types'
 
@@ -46,6 +48,7 @@ type PlainStorage = Pick<SecureStorage, 'getItem' | 'setItem'>
 const IDS = 'oky-accounts'
 const INSTALLED = 'oky-installed'
 const keyOf = (id: string) => `oky-account-${id}`
+const periodsKeyOf = (id: string) => `oky-periods-${id}`
 
 /** Keeps the accounts on the phone. */
 export type AccountStore = ReturnType<typeof createAccountStore>
@@ -81,6 +84,7 @@ export function createAccountStore({
     if ((await plain.getItem(INSTALLED)) === null) {
       for (const id of ids) {
         await secure.deleteItem(keyOf(id))
+        await secure.deleteItem(periodsKeyOf(id))
       }
       await secure.deleteItem(IDS)
       await plain.setItem(INSTALLED, 'yes')
@@ -145,11 +149,39 @@ export function createAccountStore({
         return account
       }),
 
+    /** Undefined when there are none. */
+    async periods(id: string): Promise<PeriodHistory | undefined> {
+      const saved = parse<SavedPeriods>(await secure.getItem(periodsKeyOf(id)))
+      return saved?.version === 1
+        ? {
+            ...saved.history,
+            periodDays: toDays(saved.periodDays),
+            otherDays: toDays(saved.otherDays),
+          }
+        : undefined
+    },
+
+    /** Does nothing when the account is no longer on the phone. */
+    savePeriods: (id: string, { periodDays, otherDays, ...history }: PeriodHistory) =>
+      write(async (all) => {
+        const saved = all.get(id)
+        if (saved && 'account' in saved) {
+          const periods: SavedPeriods = {
+            version: 1,
+            history,
+            periodDays: toRuns(periodDays),
+            otherDays: toRuns(otherDays),
+          }
+          await secure.setItem(periodsKeyOf(id), JSON.stringify(periods))
+        }
+      }),
+
     /** Forgets the account. Give what is needed to delete it online, if it can be there. */
     remove: (id: string, toDeletion: (account: SavedAccount) => Deletion | undefined) =>
       write(async (all) => {
         const saved = all.get(id)
         const deletion = saved && 'account' in saved ? toDeletion(saved.account) : undefined
+        await secure.deleteItem(periodsKeyOf(id))
         if (deletion) {
           await put(all, id, { deletion })
         } else {
@@ -167,6 +199,34 @@ export function createAccountStore({
     all.delete(id)
   }
 }
+
+/** Days that follow each other: the number of the first one, and how many */
+type Run = [first: number, length: number]
+
+/** As runs, many years of days stay small enough for one entry */
+type SavedPeriods = {
+  version: 1
+  history: Omit<PeriodHistory, 'periodDays' | 'otherDays'>
+  periodDays: Run[]
+  otherDays: Run[]
+}
+
+/** @param days Oldest first. */
+function toRuns(days: Day[]): Run[] {
+  const runs: Run[] = []
+  for (const day of days.map(toIndex)) {
+    const last = runs.at(-1)
+    if (last && day === last[0] + last[1]) {
+      last[1] += 1
+    } else {
+      runs.push([day, 1])
+    }
+  }
+  return runs
+}
+
+const toDays = (runs: Run[]): Day[] =>
+  runs.flatMap(([first, length]) => Array.from({ length }, (_, index) => toDay(first + index)))
 
 /** Null when there is nothing, or when it is damaged */
 function parse<T>(text: string | null): T | null {

@@ -13,8 +13,8 @@ import { MyBackgroundScreen } from '../features/settings/MyBackgroundScreen'
 import { MyFriendScreen } from '../features/settings/MyFriendScreen'
 import { MyProfileScreen } from '../features/settings/MyProfileScreen'
 import { SettingsScreen } from '../features/settings/SettingsScreen'
+import { TrackerScreen } from '../features/tracker/TrackerScreen'
 import { FeedPlaceholderScreen } from '../screens/FeedPlaceholderScreen'
-import { SafeSpacePlaceholderScreen } from '../screens/SafeSpacePlaceholderScreen'
 import { LayoutContext } from '../ui/LayoutContext'
 import { startFrom, startTabs } from './startFrom'
 import { TabBar } from './TabBar'
@@ -53,7 +53,7 @@ export const MainTabs = createBottomTabNavigator({
   screens: {
     Feed: FeedPlaceholderScreen,
     Encyclopedia: EncyclopediaStack,
-    SafeSpace: SafeSpacePlaceholderScreen,
+    SafeSpace: TrackerScreen,
     Settings: SettingsStack,
   },
 })

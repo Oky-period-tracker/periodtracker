@@ -115,10 +115,22 @@
 
   "feedTitle": "Welcome, {name}!",
 
+  "trackerHint": "Hi {name}! Swipe to see other days.",
+  "days": "Days",
+  "today": "Today",
+  "dayRecorded": "Period",
+  "dayPredicted": "Predicted period",
+  "dayLikely": "Most likely start of your period",
+  "nextPeriod": "Next period",
+  "nextPeriodRange": "Most likely. Could start {from}⁠–⁠{to}",
+  "nextPeriodUnknown": "Not enough information yet.",
+  "nextPeriodPaused": "Paused, because your cycles change a lot. This is normal.",
+  "nextPeriodOff": "Predictions are off.",
+
   "save": "Save",
   "tabFeed": "Feed",
   "tabEncyclopedia": "Encyclopedia",
-  "tabSafeSpace": "Safe space",
+  "tabSafeSpace": "My space",
   "tabSettings": "Settings",
 
   "onThisPhone": "Only on this phone",

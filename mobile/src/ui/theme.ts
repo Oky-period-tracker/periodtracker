@@ -28,6 +28,10 @@ export const colors = {
   pressedOverlay: 'rgba(17,17,17,0.12)',
   /** Around a control reached with the keyboard */
   focusRing: '#674CA6',
+  /** On the bubbles of the period tracker */
+  day: '#0E4F7E',
+  dayPredicted: '#8F1D80',
+  period: '#D81B72',
   symbols: {
     orange: '#C46A00',
     pink: '#DB307A',

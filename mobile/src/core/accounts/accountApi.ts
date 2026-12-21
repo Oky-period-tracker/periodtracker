@@ -1,3 +1,4 @@
+import { type PeriodHistory, readHistory } from '../periods/history'
 import type { AvatarId, Details, Gender, Location, SignUpInput, ThemeId } from './types'
 
 type Response = { status: number; ok: boolean; json(): Promise<unknown> }
@@ -27,6 +28,8 @@ export type OnlineAccount = {
   secretQuestion: string
   avatar?: AvatarId
   theme?: ThemeId
+  /** Missing when version 8 never saved it online */
+  periods?: PeriodHistory
 }
 
 type SignUpRequest = Omit<SignUpInput, 'avatar' | 'theme' | 'secretQuestion' | keyof Details> &
@@ -177,6 +180,7 @@ function readAccount(answer: unknown, avatars: AvatarId[]): OnlineAccount {
     secretQuestion: String(user.secretQuestion ?? ''),
     avatar: known(avatars, app?.avatar),
     theme: known(themes, app?.theme),
+    periods: readHistory(store?.appState),
   }
 }
 

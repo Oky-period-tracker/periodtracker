@@ -1,8 +1,14 @@
+import { NO_HISTORY, type PeriodHistory } from '../periods/history'
 import { normaliseName, normalisePassword } from './rules'
 import type { AccountService, Details, Profile } from './types'
 
 /** An account as it is kept on the phone. */
-export type StoredAccount = { profile: Profile; details: Details; password: string }
+export type StoredAccount = {
+  profile: Profile
+  details: Details
+  password: string
+  periods?: PeriodHistory
+}
 
 /** For the tests and the demo profiles: accounts are lost when the app closes. */
 export function createMemoryAccountService(seed: StoredAccount[] = []): AccountService {
@@ -68,6 +74,10 @@ export function createMemoryAccountService(seed: StoredAccount[] = []): AccountS
 
     async getDetails(id) {
       return get(id).details
+    },
+
+    async getPeriodHistory(id) {
+      return get(id).periods ?? NO_HISTORY
     },
 
     async updateProfile(id, { name, avatar, theme, ...details }) {

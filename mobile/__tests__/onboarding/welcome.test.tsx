@@ -11,10 +11,12 @@ test('the language changes only after Confirm', async () => {
   await renderApp()
   await press('Language')
   await choose('Français')
+  expect(screen.getByRole('radio', { name: 'Français' })).toBeChecked()
   await press('Close')
   expect(await heading('Welcome to Oky!')).toBeTruthy()
 
   await press('Language')
+  expect(screen.getByRole('radio', { name: 'English' })).toBeChecked()
   await choose('Français')
   await press('Confirm')
   expect(await heading('Bienvenue sur Oky !')).toBeTruthy()

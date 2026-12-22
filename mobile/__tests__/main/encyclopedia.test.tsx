@@ -11,7 +11,17 @@ import { button, choose, heading, pick, press, renderAsAri, tab, type } from '..
 const FAILED = 'Connect to the internet to load the articles.'
 
 const fakeArticles = (saved: Partial<Record<Language, Article[]>> = {}) => {
-  const online = { en: englishArticles, fr: frenchArticles }
+  const online = {
+    en: englishArticles,
+    fr: frenchArticles,
+    tr: parseArticles([
+      item('tr-1', {
+        category_title: 'Ergenlik',
+        subcategory_title: 'Beden',
+        article_heading: 'Değişim',
+      }),
+    ]),
+  }
   return {
     readSaved: jest.fn<Promise<Article[] | null>, [Language]>(async (l) => saved[l] ?? null),
     download: jest.fn<Promise<Article[] | null>, [Language]>(async (l) => online[l]),
@@ -262,4 +272,17 @@ test('the next person does not see the last search', async () => {
   await tab('Encyclopedia')
   expect(await row('Puberty')).toBeTruthy()
   expect(button('Mental health')).toBeTruthy()
+})
+
+test('selecting Turkish loads the Turkish articles and searches without accents', async () => {
+  const { articles } = await openEncyclopedia()
+  await tab('Settings')
+  await press('Language, English')
+  await choose('Türkçe')
+  await press('Confirm')
+  await tab('Ansiklopedi')
+  expect(await row('Ergenlik')).toBeTruthy()
+  expect(articles.download).toHaveBeenCalledWith('tr')
+  await type('Ansiklopedide ara', 'degisim')
+  expect(await row('Değişim, Ergenlik · Beden')).toBeTruthy()
 })

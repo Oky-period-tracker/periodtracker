@@ -3,18 +3,20 @@ import { createContext, type ReactNode, useContext, useMemo, useState } from 're
 
 import en from './en.json'
 import fr from './fr.json'
+import tr from './tr.json'
 
-/** The name of a text. Each one is in en.json and in fr.json. */
+/** The name of a text. Each language must define every key in en.json. */
 export type TextKey = keyof typeof en
 /** The languages of the app. */
-export type Language = 'en' | 'fr'
+export type Language = 'en' | 'fr' | 'tr'
 
-const texts: Record<Language, Record<TextKey, string>> = { en, fr }
+const texts: Record<Language, Record<TextKey, string>> = { en, fr, tr }
 
 /** Each language is written in its own language */
 export const languages: { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'Français' },
+  { value: 'tr', label: 'Türkçe' },
 ]
 
 type I18n = {

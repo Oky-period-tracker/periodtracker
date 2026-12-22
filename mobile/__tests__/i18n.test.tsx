@@ -5,6 +5,7 @@ import { Text } from 'react-native'
 import en from '../src/i18n/en.json'
 import fr from '../src/i18n/fr.json'
 import { I18nProvider, useI18n } from '../src/i18n/I18nProvider'
+import tr from '../src/i18n/tr.json'
 
 jest.mock('expo-localization', () => ({ getLocales: jest.fn() }))
 
@@ -33,20 +34,30 @@ const renderProbe = () =>
 
 const placeholders = (text: string) => (text.match(/{\w+}/g) ?? []).sort()
 
-test('both languages have the same texts', () => {
+test('all languages have the same texts', () => {
   expect(Object.keys(fr).sort()).toEqual(Object.keys(en).sort())
+  expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort())
 })
 
 test.each(Object.keys(en) as (keyof typeof en)[])('%s is translated', (key) => {
   expect(en[key].trim()).not.toBe('')
-  expect(fr[key].trim()).not.toBe('')
-  expect(placeholders(fr[key])).toEqual(placeholders(en[key]))
+  for (const texts of [fr, tr]) {
+    expect(texts[key].trim()).not.toBe('')
+    expect(placeholders(texts[key])).toEqual(placeholders(en[key]))
+  }
 })
 
 test('starts in the language of the phone', async () => {
   phoneLanguage('fr')
   await renderProbe()
   expect(screen.getByText(fr.letsBegin)).toBeTruthy()
+})
+
+test('uses Turkish on a Turkish phone and puts the age before the label', async () => {
+  phoneLanguage('tr')
+  await renderProbe()
+  expect(screen.getByText('Başlayalım')).toBeTruthy()
+  expect(screen.getByText('14 yaşındayım')).toBeTruthy()
 })
 
 test('starts in English when the language of the phone is not available', async () => {

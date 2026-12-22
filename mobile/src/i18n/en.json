@@ -172,6 +172,7 @@
   "nothingFound": "Nothing found. Try another word.",
   "moreResults": "These are the first {count}. Add a word to find your answer.",
   "articlesLoading": "Loading the articles…",
+  "noArticlesForAge": "There are no articles for your age yet.",
   "articlesFailed": "Connect to the internet to load the articles.",
 
   "legalLoading": "Loading the text…",

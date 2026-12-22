@@ -27,7 +27,15 @@ test.each([
   ['2012-12-16', 14], // birthday today
   ['2012-12-17', 13], // birthday tomorrow
   ['2012-01-31', 14],
+  ['2012-02-29', 14],
   ['1960-05-01', OLDER_THAN_35],
 ])('someone born on %s is %i years old', (dateOfBirth, age) => {
   expect(ageFromDateOfBirth(dateOfBirth, new Date(2026, 11, 16))).toBe(age)
 })
+
+test.each(['', '2000', 'unknown', '2001-02-29', '2000-13-01', '2026-12-17'])(
+  'the age is unknown for an invalid or future birth date %j',
+  (dateOfBirth) => {
+    expect(ageFromDateOfBirth(dateOfBirth, new Date(2026, 11, 16))).toBeUndefined()
+  },
+)
